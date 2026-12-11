@@ -262,6 +262,9 @@ until they are added. Repository settings → Actions → Secrets:
 | `CLOUDFLARE_API_TOKEN` | Cloudflare → My Profile → API Tokens → a token with *Cloudflare Pages: Edit* |
 | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare dashboard → Workers & Pages → the account ID in the sidebar |
 | `CLOUDFLARE_PAGES_PROJECT` *(variable, not a secret)* | Cloudflare → Workers & Pages → the project's name; set it only if it differs from the default `coms3011a-logbook` |
+| `API_URL` *(variable, GitHub only)* | The API's public address ending in `/api`, e.g. `https://<service>.onrender.com/api`; set it only if the API is not the default `digital-logbook-backend-latest`. The frontend build and the post-deploy wake-up both use it. |
+
+The GitHub deploy job creates the Pages project on its first run if it does not exist, so a new Cloudflare account needs no dashboard step. Pick a name that is free on pages.dev (the default is taken by the original account) and set it as `CLOUDFLARE_PAGES_PROJECT`; then add the new `https://<name>.pages.dev` origin to the API's `CORS_ORIGINS` on Render.
 
 GitHub deploys too. `.github/workflows/ci.yml` runs the same CI job on every
 push to `main` and every pull request, then a `deploy` job — after that job
