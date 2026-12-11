@@ -45,7 +45,8 @@ export default function AppearanceSection() {
           {([
             // Fixed colours rather than bg-* classes: the accent stylesheet
             // remaps the blue utilities, and the swatches must not move.
-            { value: "blue" as const, color: "#2563eb" },
+            // "blue" is the stored name of the default accent, which is pink.
+            { value: "blue" as const, color: "#db2777" },
             { value: "emerald" as const, color: "#059669" },
             { value: "violet" as const, color: "#7c3aed" },
             { value: "amber" as const, color: "#d97706" },
@@ -58,7 +59,7 @@ export default function AppearanceSection() {
               className={`h-9 w-9 rounded-full transition ${
                 accent === value ? "ring-2 ring-offset-2 ring-blue-500" : "hover:scale-105"
               }`}
-              aria-label={value}
+              aria-label={value === "blue" ? "pink" : value}
               aria-pressed={accent === value}
             />
           ))}

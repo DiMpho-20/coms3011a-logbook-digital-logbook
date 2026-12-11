@@ -162,7 +162,7 @@ export default function Sidebar({ onClose, collapsed = false, onToggleCollapse }
     >
       {/* Brand area */}
       <div className={`flex shrink-0 items-center gap-2.5 pt-4 pb-3 ${collapsed ? "flex-col px-2" : "px-4"}`}>
-        <div className="relative shrink-0 rounded-lg p-1.5" style={{ background: "linear-gradient(135deg, #0072ff, #7000ff)" }}>
+        <div className="relative shrink-0 rounded-lg p-1.5" style={{ background: "linear-gradient(135deg, #ec4899, #be185d)" }}>
           <BookOpen className="h-4 w-4 text-white" aria-hidden="true" />
         </div>
         {!collapsed && <span className="text-sm font-semibold tracking-tight text-white">Digital Logbook</span>}
@@ -242,7 +242,7 @@ export default function Sidebar({ onClose, collapsed = false, onToggleCollapse }
           ) : (
             <div
               className="flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold text-white"
-              style={{ background: "linear-gradient(135deg, #0072ff, #7000ff)" }}
+              style={{ background: "linear-gradient(135deg, #ec4899, #be185d)" }}
             >
               {initial}
             </div>

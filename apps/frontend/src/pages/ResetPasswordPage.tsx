@@ -68,12 +68,12 @@ export const ResetPasswordPage: React.FC = () => {
               height: "56px",
               margin: "0 auto 1rem auto",
               borderRadius: "50%",
-              background: "linear-gradient(135deg, rgba(0, 198, 255, 0.2), rgba(140, 60, 255, 0.25))",
-              border: "1px solid rgba(140, 60, 255, 0.4)",
+              background: "linear-gradient(135deg, rgba(249, 168, 212, 0.2), rgba(219, 39, 119, 0.25))",
+              border: "1px solid rgba(219, 39, 119, 0.4)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              boxShadow: "0 0 20px rgba(0, 198, 255, 0.25)",
+              boxShadow: "0 0 20px rgba(249, 168, 212, 0.25)",
             }}
           >
             <svg
@@ -81,7 +81,7 @@ export const ResetPasswordPage: React.FC = () => {
               height="26"
               viewBox="0 0 24 24"
               fill="none"
-              stroke="#00c6ff"
+              stroke="#f9a8d4"
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -163,7 +163,7 @@ export const ResetPasswordPage: React.FC = () => {
                     height="18"
                     viewBox="0 0 24 24"
                     fill="none"
-                    stroke={errors.newPassword ? "#fca5a5" : "#00c6ff"}
+                    stroke={errors.newPassword ? "#fca5a5" : "#f9a8d4"}
                     strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -186,15 +186,15 @@ export const ResetPasswordPage: React.FC = () => {
                     border: errors.newPassword
                       ? "1px solid rgba(239, 68, 68, 0.6)"
                       : "1px solid rgba(255, 255, 255, 0.18)",
-                    background: "rgba(10, 20, 50, 0.45)",
+                    background: "rgba(60, 8, 36, 0.45)",
                     color: "#ffffff",
                     fontSize: "0.95rem",
                     outline: "none",
                     transition: "all 0.2s ease-in-out",
                   }}
                   onFocus={(e) => {
-                    e.target.style.borderColor = "#00c6ff";
-                    e.target.style.boxShadow = "0 0 12px rgba(0, 198, 255, 0.3)";
+                    e.target.style.borderColor = "#f9a8d4";
+                    e.target.style.boxShadow = "0 0 12px rgba(249, 168, 212, 0.3)";
                   }}
                   onBlur={(e) => {
                     e.target.style.borderColor = errors.newPassword
@@ -221,7 +221,7 @@ export const ResetPasswordPage: React.FC = () => {
                     alignItems: "center",
                     justifyContent: "center",
                   }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = "#00c6ff")}
+                  onMouseEnter={(e) => (e.currentTarget.style.color = "#f9a8d4")}
                   onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(255, 255, 255, 0.6)")}
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -249,12 +249,12 @@ export const ResetPasswordPage: React.FC = () => {
                 padding: "0.85rem",
                 borderRadius: "10px",
                 border: "none",
-                background: "linear-gradient(135deg, #0072ff 0%, #7000ff 100%)",
+                background: "linear-gradient(135deg, #ec4899 0%, #be185d 100%)",
                 color: "#ffffff",
                 fontSize: "1rem",
                 fontWeight: 600,
                 cursor: isSubmitting || !!successMsg ? "not-allowed" : "pointer",
-                boxShadow: "0 4px 15px rgba(0, 114, 255, 0.4)",
+                boxShadow: "0 4px 15px rgba(236, 72, 153, 0.4)",
                 transition: "transform 0.15s ease, boxShadow 0.15s ease",
                 opacity: isSubmitting || !!successMsg ? 0.7 : 1,
               }}
@@ -277,7 +277,7 @@ export const ResetPasswordPage: React.FC = () => {
           <a
             href="/login"
             style={{
-              color: "#00c6ff",
+              color: "#f9a8d4",
               fontWeight: 600,
               textDecoration: "none",
             }}

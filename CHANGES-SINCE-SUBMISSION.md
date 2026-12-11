@@ -42,6 +42,10 @@ of each review is in [`docs/project/audits/`](docs/project/audits/).
 - Updated packages with known security problems (17 warnings down to 1).
 - Added 45 tests for the fixes above. All 1,691 tests pass.
 
+**New look**
+- Pink and clean design: pink buttons and highlights, a soft blush sidebar, mauve-grey text and rounder corners. It only changes colour values in the stylesheet, so the app is no slower.
+- The landing and sign-in pages are now soft pink. Every 3D, glow and motion effect is kept.
+
 ## Known issues I haven't fixed yet
 
 - The login token is kept in the browser's local storage, so a cross-site scripting bug could steal it.
@@ -49,4 +53,3 @@ of each review is in [`docs/project/audits/`](docs/project/audits/).
 - The backend has 85 places that use the loose `any` type.
 - An authenticator code can be reused within its 30-second window.
 - No end-to-end or accessibility tests yet.
-- The design could be refreshed (planned next).

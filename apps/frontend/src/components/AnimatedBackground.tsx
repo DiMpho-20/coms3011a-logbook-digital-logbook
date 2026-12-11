@@ -60,11 +60,11 @@ export const AnimatedBackground: React.FC = () => {
     // Background Gradient & Glows
     const drawBackground = () => {
       const gradient = ctx.createLinearGradient(0, 0, width, height);
-      gradient.addColorStop(0, '#07144f');
-      gradient.addColorStop(0.25, '#07349b');
-      gradient.addColorStop(0.48, '#075bd0');
-      gradient.addColorStop(0.7, '#101e91');
-      gradient.addColorStop(1, '#170b58');
+      gradient.addColorStop(0, '#4a0a2a');
+      gradient.addColorStop(0.25, '#831843');
+      gradient.addColorStop(0.48, '#be185d');
+      gradient.addColorStop(0.7, '#9d174d');
+      gradient.addColorStop(1, '#500724');
 
       ctx.fillStyle = gradient;
       ctx.fillRect(0, 0, width, height);
@@ -74,9 +74,9 @@ export const AnimatedBackground: React.FC = () => {
         width * 0.52, height * 0.16, 0,
         width * 0.52, height * 0.16, width * 0.55
       );
-      blueGlow.addColorStop(0, 'rgba(0, 174, 255, 0.40)');
-      blueGlow.addColorStop(0.35, 'rgba(0, 115, 255, 0.18)');
-      blueGlow.addColorStop(1, 'rgba(0, 100, 255, 0)');
+      blueGlow.addColorStop(0, 'rgba(249, 168, 212, 0.40)');
+      blueGlow.addColorStop(0.35, 'rgba(236, 72, 153, 0.18)');
+      blueGlow.addColorStop(1, 'rgba(236, 72, 153, 0)');
       ctx.fillStyle = blueGlow;
       ctx.fillRect(0, 0, width, height);
 
@@ -85,9 +85,9 @@ export const AnimatedBackground: React.FC = () => {
         width * 0.94, height * 0.03, 0,
         width * 0.94, height * 0.03, width * 0.42
       );
-      violetTop.addColorStop(0, 'rgba(140, 60, 255, 0.40)');
-      violetTop.addColorStop(0.5, 'rgba(90, 40, 220, 0.15)');
-      violetTop.addColorStop(1, 'rgba(90, 40, 220, 0)');
+      violetTop.addColorStop(0, 'rgba(219, 39, 119, 0.40)');
+      violetTop.addColorStop(0.5, 'rgba(190, 24, 93, 0.15)');
+      violetTop.addColorStop(1, 'rgba(190, 24, 93, 0)');
       ctx.fillStyle = violetTop;
       ctx.fillRect(0, 0, width, height);
 
@@ -96,9 +96,9 @@ export const AnimatedBackground: React.FC = () => {
         width * 0.05, height * 0.98, 0,
         width * 0.05, height * 0.98, width * 0.38
       );
-      violetBottom.addColorStop(0, 'rgba(115, 55, 255, 0.38)');
-      violetBottom.addColorStop(0.55, 'rgba(70, 40, 200, 0.12)');
-      violetBottom.addColorStop(1, 'rgba(70, 40, 200, 0)');
+      violetBottom.addColorStop(0, 'rgba(219, 39, 119, 0.38)');
+      violetBottom.addColorStop(0.55, 'rgba(157, 23, 77, 0.12)');
+      violetBottom.addColorStop(1, 'rgba(157, 23, 77, 0)');
       ctx.fillStyle = violetBottom;
       ctx.fillRect(0, 0, width, height);
     };
@@ -131,11 +131,11 @@ export const AnimatedBackground: React.FC = () => {
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
 
         if (p.violet) {
-          ctx.fillStyle = `rgba(170,110,255,${opacity})`;
-          ctx.shadowColor = 'rgba(160,90,255,0.8)';
+          ctx.fillStyle = `rgba(244,114,182,${opacity})`;
+          ctx.shadowColor = 'rgba(236,72,153,0.8)';
         } else {
-          ctx.fillStyle = `rgba(70,200,255,${opacity})`;
-          ctx.shadowColor = 'rgba(40,190,255,0.8)';
+          ctx.fillStyle = `rgba(251,207,232,${opacity})`;
+          ctx.shadowColor = 'rgba(251,207,232,0.8)';
         }
 
         ctx.shadowBlur = 8;
@@ -173,13 +173,13 @@ export const AnimatedBackground: React.FC = () => {
         );
 
         if (streak.violet) {
-          gradient.addColorStop(0, 'rgba(180,80,255,0)');
-          gradient.addColorStop(0.5, `rgba(190,100,255,${streak.opacity})`);
-          gradient.addColorStop(1, 'rgba(180,80,255,0)');
+          gradient.addColorStop(0, 'rgba(244,114,182,0)');
+          gradient.addColorStop(0.5, `rgba(244,114,182,${streak.opacity})`);
+          gradient.addColorStop(1, 'rgba(244,114,182,0)');
         } else {
-          gradient.addColorStop(0, 'rgba(40,200,255,0)');
-          gradient.addColorStop(0.5, `rgba(40,200,255,${streak.opacity})`);
-          gradient.addColorStop(1, 'rgba(40,200,255,0)');
+          gradient.addColorStop(0, 'rgba(251,207,232,0)');
+          gradient.addColorStop(0.5, `rgba(251,207,232,${streak.opacity})`);
+          gradient.addColorStop(1, 'rgba(251,207,232,0)');
         }
 
         ctx.save();
@@ -188,7 +188,7 @@ export const AnimatedBackground: React.FC = () => {
 
         ctx.fillStyle = gradient;
         ctx.shadowBlur = 10;
-        ctx.shadowColor = streak.violet ? '#a65cff' : '#20cfff';
+        ctx.shadowColor = streak.violet ? '#f472b6' : '#fbcfe8';
         ctx.fillRect(0, 0, streak.width, streak.length);
         ctx.restore();
       });
@@ -214,8 +214,8 @@ export const AnimatedBackground: React.FC = () => {
     const icons = Array.from({ length: ICON_COUNT }, () => createIcon(true));
 
     const iconStyle = (violet: boolean) => {
-      ctx.strokeStyle = violet ? 'rgba(175,100,255,0.78)' : 'rgba(40,190,255,0.78)';
-      ctx.shadowColor = violet ? 'rgba(165,80,255,0.7)' : 'rgba(30,180,255,0.65)';
+      ctx.strokeStyle = violet ? 'rgba(244,114,182,0.78)' : 'rgba(251,207,232,0.78)';
+      ctx.shadowColor = violet ? 'rgba(236,72,153,0.7)' : 'rgba(249,168,212,0.65)';
       ctx.lineWidth = 1.8;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';

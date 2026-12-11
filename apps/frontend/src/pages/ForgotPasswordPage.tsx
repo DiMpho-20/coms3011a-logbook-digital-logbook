@@ -54,12 +54,12 @@ export const ForgotPasswordPage: React.FC = () => {
               height: "56px",
               margin: "0 auto 1rem auto",
               borderRadius: "50%",
-              background: "linear-gradient(135deg, rgba(0, 198, 255, 0.2), rgba(140, 60, 255, 0.25))",
-              border: "1px solid rgba(140, 60, 255, 0.4)",
+              background: "linear-gradient(135deg, rgba(249, 168, 212, 0.2), rgba(219, 39, 119, 0.25))",
+              border: "1px solid rgba(219, 39, 119, 0.4)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              boxShadow: "0 0 20px rgba(0, 198, 255, 0.25)",
+              boxShadow: "0 0 20px rgba(249, 168, 212, 0.25)",
             }}
           >
             {/* Key / Shield Icon */}
@@ -68,7 +68,7 @@ export const ForgotPasswordPage: React.FC = () => {
               height="26"
               viewBox="0 0 24 24"
               fill="none"
-              stroke="#00c6ff"
+              stroke="#f9a8d4"
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -126,8 +126,8 @@ export const ForgotPasswordPage: React.FC = () => {
         {mockToken && (
           <div
             style={{
-              backgroundColor: "rgba(0, 198, 255, 0.1)",
-              border: "1px dashed rgba(0, 198, 255, 0.4)",
+              backgroundColor: "rgba(249, 168, 212, 0.1)",
+              border: "1px dashed rgba(249, 168, 212, 0.4)",
               padding: "0.85rem 1rem",
               borderRadius: "10px",
               marginBottom: "1.25rem",
@@ -135,7 +135,7 @@ export const ForgotPasswordPage: React.FC = () => {
               color: "rgba(255, 255, 255, 0.9)",
             }}
           >
-            <div style={{ color: "#00c6ff", fontWeight: 600, marginBottom: "0.25rem" }}>
+            <div style={{ color: "#f9a8d4", fontWeight: 600, marginBottom: "0.25rem" }}>
               🛠️ Dev Environment Helper:
             </div>
             <span style={{ color: "rgba(255, 255, 255, 0.7)" }}>Mock Reset Token: </span>
@@ -154,7 +154,7 @@ export const ForgotPasswordPage: React.FC = () => {
               <a
                 href={`/reset-password?token=${mockToken}`}
                 style={{
-                  color: "#00c6ff",
+                  color: "#f9a8d4",
                   fontWeight: 600,
                   textDecoration: "underline",
                 }}
@@ -197,7 +197,7 @@ export const ForgotPasswordPage: React.FC = () => {
                   height="18"
                   viewBox="0 0 24 24"
                   fill="none"
-                  stroke={error ? "#fca5a5" : "#00c6ff"}
+                  stroke={error ? "#fca5a5" : "#f9a8d4"}
                   strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -220,15 +220,15 @@ export const ForgotPasswordPage: React.FC = () => {
                   border: error
                     ? "1px solid rgba(239, 68, 68, 0.6)"
                     : "1px solid rgba(255, 255, 255, 0.18)",
-                  background: "rgba(10, 20, 50, 0.45)",
+                  background: "rgba(60, 8, 36, 0.45)",
                   color: "#ffffff",
                   fontSize: "0.95rem",
                   outline: "none",
                   transition: "all 0.2s ease-in-out",
                 }}
                 onFocus={(e) => {
-                  e.target.style.borderColor = "#00c6ff";
-                  e.target.style.boxShadow = "0 0 12px rgba(0, 198, 255, 0.3)";
+                  e.target.style.borderColor = "#f9a8d4";
+                  e.target.style.boxShadow = "0 0 12px rgba(249, 168, 212, 0.3)";
                 }}
                 onBlur={(e) => {
                   e.target.style.borderColor = error
@@ -261,24 +261,24 @@ export const ForgotPasswordPage: React.FC = () => {
               padding: "0.85rem",
               borderRadius: "10px",
               border: "none",
-              background: "linear-gradient(135deg, #0072ff 0%, #7000ff 100%)",
+              background: "linear-gradient(135deg, #ec4899 0%, #be185d 100%)",
               color: "#ffffff",
               fontSize: "1rem",
               fontWeight: 600,
               cursor: isSubmitting ? "not-allowed" : "pointer",
-              boxShadow: "0 4px 15px rgba(0, 114, 255, 0.4)",
+              boxShadow: "0 4px 15px rgba(236, 72, 153, 0.4)",
               transition: "transform 0.15s ease, boxShadow 0.15s ease",
               opacity: isSubmitting ? 0.7 : 1,
             }}
             onMouseEnter={(e) => {
               if (!isSubmitting) {
                 e.currentTarget.style.transform = "translateY(-1px)";
-                e.currentTarget.style.boxShadow = "0 6px 20px rgba(112, 0, 255, 0.5)";
+                e.currentTarget.style.boxShadow = "0 6px 20px rgba(190, 24, 93, 0.5)";
               }
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.transform = "translateY(0)";
-              e.currentTarget.style.boxShadow = "0 4px 15px rgba(0, 114, 255, 0.4)";
+              e.currentTarget.style.boxShadow = "0 4px 15px rgba(236, 72, 153, 0.4)";
             }}
           >
             {isSubmitting ? "Sending..." : "Send Reset Link"}
@@ -299,7 +299,7 @@ export const ForgotPasswordPage: React.FC = () => {
           <a
             href="/login"
             style={{
-              color: "#00c6ff",
+              color: "#f9a8d4",
               fontWeight: 600,
               textDecoration: "none",
             }}

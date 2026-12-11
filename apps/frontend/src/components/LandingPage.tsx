@@ -96,11 +96,11 @@ function LogbookScene() {
 
           {/* Front layer: small badges closest to the viewer */}
           <div className="landing-badge landing-badge-timer">
-            <Clock style={{ width: "16px", height: "16px", color: "#00c6ff" }} />
+            <Clock style={{ width: "16px", height: "16px", color: "#f9a8d4" }} />
             <span style={{ fontFamily: "monospace", fontWeight: 700 }}>02:14:36</span>
           </div>
           <div className="landing-badge landing-badge-tag">
-            <Tag style={{ width: "14px", height: "14px", color: "#c4b5fd" }} />
+            <Tag style={{ width: "14px", height: "14px", color: "#fbcfe8" }} />
             <span>frontend</span>
           </div>
           <div className="landing-badge landing-badge-stat">
@@ -161,7 +161,7 @@ export default function LandingPage() {
         minHeight: "100vh",
         display: "flex",
         flexDirection: "column",
-        background: "radial-gradient(ellipse at top, #0d1b3e 0%, #080c1d 60%, #03050a 100%)",
+        background: "radial-gradient(ellipse at top, #b5577a 0%, #6b2c47 60%, #3e1a2b 100%)",
         color: "#ffffff",
         fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
         overflowX: "hidden",
@@ -173,7 +173,7 @@ export default function LandingPage() {
           position: "sticky",
           top: 0,
           zIndex: 50,
-          backgroundColor: "rgba(10, 20, 50, 0.6)",
+          backgroundColor: "rgba(72, 34, 52, 0.6)",
           backdropFilter: "blur(16px)",
           borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
           padding: "1rem 1.5rem",
@@ -210,7 +210,7 @@ export default function LandingPage() {
                 color: "#ffffff",
               }}
             >
-              Project<span style={{ color: "#00c6ff" }}>Log</span>
+              Project<span style={{ color: "#f9a8d4" }}>Log</span>
             </span>
           </Link>
 
@@ -224,7 +224,7 @@ export default function LandingPage() {
                 textDecoration: "none",
                 transition: "color 0.2s ease",
               }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = "#00c6ff")}
+              onMouseEnter={(e) => (e.currentTarget.style.color = "#f9a8d4")}
               onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(255, 255, 255, 0.8)")}
             >
               Sign In
@@ -260,7 +260,7 @@ export default function LandingPage() {
               height: "400px",
               maxWidth: "100vw",
               background:
-                "radial-gradient(circle, rgba(112, 0, 255, 0.3) 0%, rgba(0, 198, 255, 0.12) 60%, rgba(0,0,0,0) 100%)",
+                "radial-gradient(circle, rgba(208, 105, 154, 0.3) 0%, rgba(249, 168, 212, 0.12) 60%, rgba(0,0,0,0) 100%)",
               filter: "blur(80px)",
               pointerEvents: "none",
               zIndex: 0,
@@ -277,9 +277,9 @@ export default function LandingPage() {
                   gap: "0.5rem",
                   padding: "0.4rem 0.9rem",
                   borderRadius: "9999px",
-                  backgroundColor: "rgba(0, 198, 255, 0.1)",
-                  border: "1px solid rgba(0, 198, 255, 0.3)",
-                  color: "#00c6ff",
+                  backgroundColor: "rgba(249, 168, 212, 0.1)",
+                  border: "1px solid rgba(249, 168, 212, 0.3)",
+                  color: "#f9a8d4",
                   fontSize: "0.75rem",
                   fontWeight: 700,
                   letterSpacing: "0.05em",
@@ -292,8 +292,8 @@ export default function LandingPage() {
                     width: "8px",
                     height: "8px",
                     borderRadius: "50%",
-                    backgroundColor: "#00c6ff",
-                    boxShadow: "0 0 8px #00c6ff",
+                    backgroundColor: "#f9a8d4",
+                    boxShadow: "0 0 8px #f9a8d4",
                   }}
                 />
                 Track • Build • Grow
@@ -304,7 +304,7 @@ export default function LandingPage() {
                 Your Projects,{" "}
                 <span
                   style={{
-                    background: "linear-gradient(135deg, #00c6ff 0%, #0072ff 50%, #8c3cff 100%)",
+                    background: "linear-gradient(135deg, #f9a8d4 0%, #f07aaf 50%, #e67fab 100%)",
                     WebkitBackgroundClip: "text",
                     WebkitTextFillColor: "transparent",
                   }}
@@ -396,7 +396,7 @@ export default function LandingPage() {
       {/* Footer */}
       <footer
         style={{
-          backgroundColor: "rgba(5, 10, 25, 0.8)",
+          backgroundColor: "rgba(46, 22, 34, 0.8)",
           borderTop: "1px solid rgba(255, 255, 255, 0.08)",
           color: "rgba(255, 255, 255, 0.5)",
           fontSize: "0.85rem",
@@ -417,7 +417,7 @@ export default function LandingPage() {
           <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
             <span style={{ fontWeight: 700, color: "#ffffff" }}>ProjectLog</span>
             <span>•</span>
-            <span style={{ color: "#00c6ff", fontFamily: "monospace", fontSize: "0.8rem" }}>
+            <span style={{ color: "#f9a8d4", fontFamily: "monospace", fontSize: "0.8rem" }}>
               v4 (Sprint 4)
             </span>
           </div>

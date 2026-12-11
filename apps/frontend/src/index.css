@@ -3,6 +3,40 @@
 @theme {
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  /* Pink + clean look. The interface is built from blue and slate
+     utilities, so the look is set here, once, by giving those names
+     new values: blue becomes the pink accent, slate becomes a soft
+     mauve grey, and corners are a little rounder. No component changes,
+     no extra CSS shipped. */
+  --color-blue-50: #fdf2f8;
+  --color-blue-100: #fce7f3;
+  --color-blue-200: #fbcfe8;
+  --color-blue-300: #f9a8d4;
+  --color-blue-400: #f472b6;
+  --color-blue-500: #ec4899;
+  --color-blue-600: #db2777;
+  --color-blue-700: #be185d;
+  --color-blue-800: #9d174d;
+  --color-blue-900: #831843;
+  --color-blue-950: #500724;
+
+  --color-slate-50: #fdf8fa;
+  --color-slate-100: #f8eef2;
+  --color-slate-200: #f2e1e8;
+  --color-slate-300: #e4c8d3;
+  --color-slate-400: #b48a9c;
+  --color-slate-500: #82566a;
+  --color-slate-600: #66404f;
+  --color-slate-700: #4f2f3d;
+  --color-slate-800: #3b212d;
+  --color-slate-900: #2a1520;
+  --color-slate-950: #1a0c13;
+
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
 }
 
 * {
@@ -11,8 +45,8 @@
 
 body {
   margin: 0;
-  background-color: #f8fafc;
-  color: #0f172a;
+  background-color: #fff8fb;
+  color: #2a1520;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -89,7 +123,7 @@ body {
    one chosen in Settings, in a lighter tone that reads on dark: each
    data-accent sets --nav-accent, and the active item, its edge and its
    badge all take their colour from it. */
-:root { --nav-accent: #60a5fa; }
+:root { --nav-accent: #f472b6; }
 [data-accent="emerald"] { --nav-accent: #34d399; }
 [data-accent="violet"] { --nav-accent: #a78bfa; }
 [data-accent="amber"] { --nav-accent: #fbbf24; }
@@ -99,6 +133,29 @@ body {
   background-color: #0f172a;
   color: #cbd5e1;
 }
+
+/* Pink + clean: in the light theme the sidebar is a soft blush panel
+   with plum text instead of a dark one. The dark theme keeps the dark panel. */
+:root:not([data-theme="dark"]) .sidebar-root {
+  background-color: #fdf2f6;
+  color: #4a1030;
+  border-color: #fbe3ee;
+}
+:root:not([data-theme="dark"]) .sidebar-root .text-white,
+:root:not([data-theme="dark"]) .sidebar-root .text-slate-200 { color: #4a1030; }
+:root:not([data-theme="dark"]) .sidebar-root .text-slate-400 { color: #8e4466; }
+:root:not([data-theme="dark"]) .sidebar-root .hover\:text-slate-100:hover { color: #4a1030; }
+:root:not([data-theme="dark"]) .sidebar-root .hover\:bg-white\/\[0\.06\]:hover { background-color: rgba(219, 39, 119, 0.08); }
+:root:not([data-theme="dark"]) .sidebar-root .bg-white\/\[0\.06\] { background-color: #fbd5e5; }
+:root:not([data-theme="dark"]) .sidebar-root .border-white\/\[0\.06\] { border-color: #fbd5e5; }
+:root:not([data-theme="dark"]) .sidebar-root .text-amber-300 { color: #b45309; }
+:root:not([data-theme="dark"]) .sidebar-root .sidebar-nav-active {
+  background-color: #ffffff;
+  color: #9d174d;
+}
+:root:not([data-theme="dark"]) .sidebar-root .sidebar-nav-active:hover { background-color: #ffffff; }
+:root:not([data-theme="dark"]) .sidebar-root .sidebar-accent-text { color: #9d174d; }
+:root:not([data-theme="dark"]) .sidebar-root :focus-visible { outline-color: #db2777; }
 /* In the dark theme the page is near-black too, so the panel's edge carries it. */
 [data-theme="dark"] .sidebar-root {
   background-color: #111a2e;
@@ -161,8 +218,8 @@ body {
    (:focus-visible), and :where() keeps it at zero specificity so a
    component's own focus style still wins. Inputs keep their own
    focus:ring styles. */
-:root { --focus-ring: #2563eb; }
-[data-theme="dark"] { --focus-ring: #60a5fa; }
+:root { --focus-ring: #db2777; }
+[data-theme="dark"] { --focus-ring: #f472b6; }
 [data-accent="emerald"] { --focus-ring: #059669; }
 [data-accent="violet"] { --focus-ring: #7c3aed; }
 [data-accent="amber"] { --focus-ring: #d97706; }
@@ -181,7 +238,7 @@ body {
    (#64748b, 4.8:1) instead. The sidebar and the sign-in screens are
    dark, so they keep the lighter shade, and dark mode has its own. */
 :root:not([data-theme="dark"]) :is(main, [role="dialog"]) .text-slate-400 {
-  color: #64748b;
+  color: #82566a;
 }
 
 /* ── Motion vocabulary ─────────────────────────────────────────
@@ -226,15 +283,15 @@ body {
 [data-theme="dark"] .text-red-500 { color: #f87171 !important; }
 
 /* Blue — primary accent, informational surfaces */
-[data-theme="dark"] .bg-blue-50 { background-color: #14233d !important; }
-[data-theme="dark"] .hover\:bg-blue-50:hover { background-color: #14233d !important; }
-[data-theme="dark"] .bg-blue-100 { background-color: #1c2f52 !important; }
-[data-theme="dark"] .bg-blue-200 { background-color: #1e3a8a !important; }
-[data-theme="dark"] .border-blue-100 { border-color: #1e3a8a !important; }
-[data-theme="dark"] .border-blue-200 { border-color: #1e40af !important; }
-[data-theme="dark"] .text-blue-900 { color: #bfdbfe !important; }
-[data-theme="dark"] .text-blue-700 { color: #93c5fd !important; }
-[data-theme="dark"] .text-blue-600 { color: #60a5fa !important; }
+[data-theme="dark"] .bg-blue-50 { background-color: #2a1020 !important; }
+[data-theme="dark"] .hover\:bg-blue-50:hover { background-color: #2a1020 !important; }
+[data-theme="dark"] .bg-blue-100 { background-color: #3a1529 !important; }
+[data-theme="dark"] .bg-blue-200 { background-color: #6b1239 !important; }
+[data-theme="dark"] .border-blue-100 { border-color: #6b1239 !important; }
+[data-theme="dark"] .border-blue-200 { border-color: #831843 !important; }
+[data-theme="dark"] .text-blue-900 { color: #fbcfe8 !important; }
+[data-theme="dark"] .text-blue-700 { color: #f9a8d4 !important; }
+[data-theme="dark"] .text-blue-600 { color: #f472b6 !important; }
 
 /* Emerald / green — success, completion */
 [data-theme="dark"] .bg-emerald-50 { background-color: #0f2620 !important; }
@@ -376,8 +433,8 @@ body {
   letter-spacing: -0.03em;
   line-height: 1.15;
   margin: 0 0 1.25rem 0;
-  text-shadow: 0 1px 0 rgba(0, 114, 255, 0.35), 0 2px 0 rgba(0, 80, 200, 0.25),
-    0 3px 0 rgba(60, 0, 160, 0.2), 0 12px 30px rgba(0, 0, 0, 0.45);
+  text-shadow: 0 1px 0 rgba(240, 122, 175, 0.35), 0 2px 0 rgba(181, 87, 122, 0.25),
+    0 3px 0 rgba(130, 55, 90, 0.2), 0 12px 30px rgba(0, 0, 0, 0.45);
 }
 
 .landing-cta-row {
@@ -394,8 +451,8 @@ body {
   right: -50%;
   bottom: -40%;
   height: 90%;
-  background-image: linear-gradient(rgba(0, 198, 255, 0.22) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 198, 255, 0.22) 1px, transparent 1px);
+  background-image: linear-gradient(rgba(249, 168, 212, 0.22) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(249, 168, 212, 0.22) 1px, transparent 1px);
   background-size: 60px 60px;
   transform: perspective(600px) rotateX(62deg);
   transform-origin: top center;
@@ -446,7 +503,7 @@ body {
   right: 15%;
   bottom: -10px;
   height: 40px;
-  background: radial-gradient(ellipse, rgba(0, 114, 255, 0.35) 0%, transparent 70%);
+  background: radial-gradient(ellipse, rgba(240, 122, 175, 0.35) 0%, transparent 70%);
   filter: blur(12px);
   animation: landing-shadow 7s ease-in-out infinite;
 }
@@ -460,8 +517,8 @@ body {
   position: absolute;
   border-radius: 18px;
   padding: 1.25rem;
-  background: linear-gradient(145deg, rgba(30, 50, 110, 0.85), rgba(12, 20, 50, 0.9));
-  border: 1px solid rgba(0, 198, 255, 0.28);
+  background: linear-gradient(145deg, rgba(140, 70, 100, 0.85), rgba(64, 30, 46, 0.9));
+  border: 1px solid rgba(249, 168, 212, 0.28);
   box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
@@ -481,8 +538,8 @@ body {
   flex-direction: column;
   gap: 0.55rem;
   padding: 1rem;
-  background: linear-gradient(145deg, rgba(40, 30, 110, 0.95), rgba(15, 18, 55, 0.97));
-  border-color: rgba(140, 60, 255, 0.35);
+  background: linear-gradient(145deg, rgba(135, 65, 98, 0.95), rgba(70, 33, 50, 0.97));
+  border-color: rgba(230, 127, 171, 0.35);
   transform: translateZ(50px);
 }
 
@@ -501,9 +558,9 @@ body {
   font-weight: 700;
   padding: 0.2rem 0.55rem;
   border-radius: 9999px;
-  color: #00c6ff;
-  background: rgba(0, 198, 255, 0.12);
-  border: 1px solid rgba(0, 198, 255, 0.3);
+  color: #f9a8d4;
+  background: rgba(249, 168, 212, 0.12);
+  border: 1px solid rgba(249, 168, 212, 0.3);
 }
 
 .landing-progress {
@@ -518,8 +575,8 @@ body {
   width: 68%;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #00c6ff, #0072ff, #8c3cff);
-  box-shadow: 0 0 12px rgba(0, 198, 255, 0.6);
+  background: linear-gradient(90deg, #f9a8d4, #f07aaf, #e67fab);
+  box-shadow: 0 0 12px rgba(249, 168, 212, 0.6);
 }
 
 .landing-bars {
@@ -533,7 +590,7 @@ body {
 .landing-bar {
   flex: 1;
   border-radius: 6px 6px 2px 2px;
-  background: linear-gradient(180deg, #00c6ff, rgba(0, 114, 255, 0.35));
+  background: linear-gradient(180deg, #f9a8d4, rgba(240, 122, 175, 0.35));
   transform-origin: bottom;
   animation: landing-bar-grow 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
@@ -553,9 +610,9 @@ body {
   font-size: 0.8rem;
   color: #ffffff;
   white-space: nowrap;
-  background: rgba(15, 25, 60, 0.95);
+  background: rgba(72, 34, 52, 0.95);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 18px 35px rgba(0, 0, 0, 0.55), 0 0 18px rgba(0, 198, 255, 0.15);
+  box-shadow: 0 18px 35px rgba(0, 0, 0, 0.55), 0 0 18px rgba(249, 168, 212, 0.15);
 }
 
 .landing-badge-timer { top: 0; right: 2%; transform: translateZ(110px); }
@@ -575,31 +632,31 @@ body {
   text-decoration: none;
   padding: 0.85rem 1.75rem;
   border-radius: 12px;
-  background: linear-gradient(135deg, #0072ff 0%, #7000ff 100%);
-  box-shadow: 0 5px 0 #2a0a8a, 0 10px 25px rgba(0, 114, 255, 0.4);
+  background: linear-gradient(135deg, #f07aaf 0%, #d0699a 100%);
+  box-shadow: 0 5px 0 #8f4565, 0 10px 25px rgba(240, 122, 175, 0.4);
   transform: translateY(0);
   transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
 
 .landing-btn-3d:hover {
   transform: translateY(-2px);
-  box-shadow: 0 7px 0 #2a0a8a, 0 14px 30px rgba(112, 0, 255, 0.55);
+  box-shadow: 0 7px 0 #8f4565, 0 14px 30px rgba(208, 105, 154, 0.55);
 }
 
 .landing-btn-3d:active {
   transform: translateY(4px);
-  box-shadow: 0 1px 0 #2a0a8a, 0 4px 12px rgba(0, 114, 255, 0.4);
+  box-shadow: 0 1px 0 #8f4565, 0 4px 12px rgba(240, 122, 175, 0.4);
 }
 
 .landing-btn-3d-sm {
   font-size: 0.875rem;
   padding: 0.5rem 1.15rem;
   border-radius: 10px;
-  box-shadow: 0 3px 0 #2a0a8a, 0 6px 15px rgba(0, 114, 255, 0.35);
+  box-shadow: 0 3px 0 #8f4565, 0 6px 15px rgba(240, 122, 175, 0.35);
 }
 
-.landing-btn-3d-sm:hover { box-shadow: 0 4px 0 #2a0a8a, 0 8px 20px rgba(112, 0, 255, 0.5); }
-.landing-btn-3d-sm:active { transform: translateY(2px); box-shadow: 0 1px 0 #2a0a8a; }
+.landing-btn-3d-sm:hover { box-shadow: 0 4px 0 #8f4565, 0 8px 20px rgba(208, 105, 154, 0.5); }
+.landing-btn-3d-sm:active { transform: translateY(2px); box-shadow: 0 1px 0 #8f4565; }
 
 .landing-btn-ghost {
   display: inline-flex;
@@ -607,24 +664,24 @@ body {
   justify-content: center;
   font-size: 1rem;
   font-weight: 600;
-  color: #00c6ff;
+  color: #f9a8d4;
   text-decoration: none;
   padding: 0.85rem 1.75rem;
   border-radius: 12px;
-  background-color: rgba(0, 198, 255, 0.08);
-  border: 1px solid rgba(0, 198, 255, 0.3);
+  background-color: rgba(249, 168, 212, 0.08);
+  border: 1px solid rgba(249, 168, 212, 0.3);
   backdrop-filter: blur(8px);
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .landing-btn-ghost:hover {
-  background-color: rgba(0, 198, 255, 0.16);
-  border-color: rgba(0, 198, 255, 0.5);
+  background-color: rgba(249, 168, 212, 0.16);
+  border-color: rgba(249, 168, 212, 0.5);
 }
 
 .landing-btn-3d:focus-visible,
 .landing-btn-ghost:focus-visible {
-  outline: 2px solid #00c6ff;
+  outline: 2px solid #f9a8d4;
   outline-offset: 3px;
 }
 
@@ -652,8 +709,8 @@ body {
 }
 
 .landing-tilt-card:hover {
-  border-color: rgba(0, 198, 255, 0.4);
-  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5), 0 0 25px rgba(0, 198, 255, 0.12);
+  border-color: rgba(249, 168, 212, 0.4);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5), 0 0 25px rgba(249, 168, 212, 0.12);
 }
 
 .landing-tilt-glare {
@@ -676,9 +733,9 @@ body {
   align-items: center;
   justify-content: center;
   margin-bottom: 1.25rem;
-  color: #00c6ff;
-  background: linear-gradient(135deg, rgba(0, 198, 255, 0.2), rgba(112, 0, 255, 0.2));
-  border: 1px solid rgba(0, 198, 255, 0.3);
+  color: #f9a8d4;
+  background: linear-gradient(135deg, rgba(249, 168, 212, 0.2), rgba(208, 105, 154, 0.2));
+  border: 1px solid rgba(249, 168, 212, 0.3);
   transform: translateZ(45px);
 }
 
@@ -742,9 +799,9 @@ body {
   height: 340px;
   margin-left: -170px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(0, 198, 255, 0.28) 0%, rgba(112, 0, 255, 0.12) 45%, transparent 70%);
-  border: 1px solid rgba(0, 198, 255, 0.35);
-  box-shadow: 0 0 40px rgba(0, 198, 255, 0.25), inset 0 0 40px rgba(0, 198, 255, 0.2);
+  background: radial-gradient(circle, rgba(249, 168, 212, 0.28) 0%, rgba(190, 24, 93, 0.12) 45%, transparent 70%);
+  border: 1px solid rgba(249, 168, 212, 0.35);
+  box-shadow: 0 0 40px rgba(249, 168, 212, 0.25), inset 0 0 40px rgba(249, 168, 212, 0.2);
   transform: rotateX(78deg);
   animation: login-platform-pulse 4s ease-in-out infinite;
 }
@@ -754,7 +811,7 @@ body {
   position: absolute;
   inset: 40px;
   border-radius: 50%;
-  border: 1px dashed rgba(140, 60, 255, 0.5);
+  border: 1px dashed rgba(219, 39, 119, 0.5);
 }
 
 @keyframes login-platform-pulse {
@@ -804,9 +861,9 @@ body {
   align-items: center;
   padding: 2.25rem 1.5rem 1.5rem;
   overflow: hidden;
-  background: radial-gradient(circle at 30% 20%, rgba(0, 198, 255, 0.35), transparent 55%),
-    linear-gradient(150deg, #1742b8 0%, #3b1ca8 55%, #1a0d5c 100%);
-  border: 1px solid rgba(140, 180, 255, 0.35);
+  background: radial-gradient(circle at 30% 20%, rgba(249, 168, 212, 0.35), transparent 55%),
+    linear-gradient(150deg, #be185d 0%, #a3195b 55%, #5c0a30 100%);
+  border: 1px solid rgba(251, 207, 232, 0.35);
   box-shadow: inset 6px 0 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
@@ -826,7 +883,7 @@ body {
 
 .login-book-back {
   transform: rotateY(180deg) translateZ(23px);
-  background: linear-gradient(150deg, #1a0d5c, #0d1b4e);
+  background: linear-gradient(150deg, #5c0a30, #4a0a2a);
 }
 
 .login-book-spine,
@@ -839,13 +896,13 @@ body {
 
 .login-book-spine {
   transform: rotateY(-90deg) translateZ(105px);
-  background: linear-gradient(90deg, #120a4a, #2a1590 50%, #120a4a);
-  box-shadow: inset 0 0 0 1px rgba(140, 180, 255, 0.25);
+  background: linear-gradient(90deg, #3f0820, #9d174d 50%, #3f0820);
+  box-shadow: inset 0 0 0 1px rgba(251, 207, 232, 0.25);
 }
 
 .login-book-pages {
   transform: rotateY(90deg) translateZ(105px);
-  background: repeating-linear-gradient(90deg, #eef2ff 0 2px, #cbd5f5 2px 3px);
+  background: repeating-linear-gradient(90deg, #fdf2f8 0 2px, #f0bcd6 2px 3px);
 }
 
 .login-book-top,
@@ -854,7 +911,7 @@ body {
   top: 117px;
   width: 210px;
   height: 46px;
-  background: repeating-linear-gradient(0deg, #eef2ff 0 2px, #cbd5f5 2px 3px);
+  background: repeating-linear-gradient(0deg, #fdf2f8 0 2px, #f0bcd6 2px 3px);
 }
 
 .login-book-top { transform: rotateX(90deg) translateZ(140px); }
@@ -866,9 +923,9 @@ body {
   right: 28px;
   width: 16px;
   height: 64px;
-  background: linear-gradient(180deg, #00c6ff, #0072ff);
+  background: linear-gradient(180deg, #f9a8d4, #ec4899);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
-  box-shadow: 0 0 12px rgba(0, 198, 255, 0.6);
+  box-shadow: 0 0 12px rgba(249, 168, 212, 0.6);
 }
 
 /* Light label plate, so the logo's dark lettering stays readable */
@@ -877,7 +934,7 @@ body {
   height: 128px;
   padding: 6px;
   border-radius: 14px;
-  background: linear-gradient(160deg, #ffffff, #dde6ff);
+  background: linear-gradient(160deg, #ffffff, #fbe3ef);
   box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4), inset 0 -2px 0 rgba(0, 0, 0, 0.08);
 }
 
@@ -900,7 +957,7 @@ body {
   width: 60%;
   height: 1px;
   margin: 1.1rem 0 1rem;
-  background: linear-gradient(90deg, transparent, rgba(0, 198, 255, 0.8), transparent);
+  background: linear-gradient(90deg, transparent, rgba(249, 168, 212, 0.8), transparent);
 }
 
 .login-book-lines {
@@ -984,7 +1041,7 @@ body {
   align-items: flex-start;
   padding: 1.4rem 1.1rem 1.6rem;
   color: #1e293b;
-  background: linear-gradient(90deg, #d9e0f5 0, #f6f8ff 9%, #ffffff 100%);
+  background: linear-gradient(90deg, #f5d0e3 0, #fff7fb 9%, #ffffff 100%);
   border-radius: 2px 8px 8px 2px;
   box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.06);
 }
@@ -992,7 +1049,7 @@ body {
 .login-leaf-back.login-paper {
   justify-content: center;
   align-items: stretch;
-  background: linear-gradient(270deg, #d9e0f5 0, #f6f8ff 9%, #ffffff 100%);
+  background: linear-gradient(270deg, #f5d0e3 0, #fff7fb 9%, #ffffff 100%);
   border-radius: 8px 2px 2px 8px;
 }
 
@@ -1002,8 +1059,8 @@ body {
   align-items: center;
   padding: 1.1rem;
   border-radius: 14px 4px 4px 14px;
-  background: linear-gradient(270deg, #c7d2fe 0, #eef2ff 12%, #f8faff 100%);
-  box-shadow: inset 0 0 0 5px #2a1590;
+  background: linear-gradient(270deg, #fbcfe8 0, #fdf2f8 12%, #fffafd 100%);
+  box-shadow: inset 0 0 0 5px #9d174d;
 }
 
 .login-page-icon {
@@ -1014,8 +1071,8 @@ body {
   height: 36px;
   border-radius: 10px;
   color: #ffffff;
-  background: linear-gradient(135deg, #0072ff, #7000ff);
-  box-shadow: 0 6px 14px rgba(0, 114, 255, 0.35);
+  background: linear-gradient(135deg, #ec4899, #be185d);
+  box-shadow: 0 6px 14px rgba(236, 72, 153, 0.35);
 }
 
 .login-page-title {
@@ -1037,7 +1094,7 @@ body {
   margin-top: auto;
   font-size: 0.72rem;
   font-weight: 600;
-  color: #0072ff;
+  color: #ec4899;
 }
 
 .login-page-number {
@@ -1082,8 +1139,8 @@ body {
 
 .login-sketch-row.is-current {
   font-weight: 600;
-  color: #1d4ed8;
-  background: #eff6ff;
+  color: #be185d;
+  background: #fdf2f8;
 }
 
 .login-sketch-chip {
@@ -1091,8 +1148,8 @@ body {
   border-radius: 9999px;
   font-size: 0.55rem;
   font-weight: 600;
-  color: #4338ca;
-  background: #e0e7ff;
+  color: #9d174d;
+  background: #fce7f3;
 }
 
 .login-sketch-bars {
@@ -1105,7 +1162,7 @@ body {
 .login-sketch-bars span {
   flex: 1;
   border-radius: 3px 3px 0 0;
-  background: linear-gradient(180deg, #00c6ff, #0072ff);
+  background: linear-gradient(180deg, #f9a8d4, #ec4899);
 }
 
 .login-sketch-formula {
@@ -1113,8 +1170,8 @@ body {
   border-radius: 5px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.58rem;
-  color: #7000ff;
-  background: #f5f3ff;
+  color: #be185d;
+  background: #fdf4ff;
 }
 
 .login-sketch-calendar {
@@ -1129,7 +1186,7 @@ body {
   background: #f1f5f9;
 }
 
-.login-sketch-calendar span.is-today { background: #bfdbfe; }
+.login-sketch-calendar span.is-today { background: #fbcfe8; }
 .login-sketch-calendar span.is-due { background: #f59e0b; box-shadow: 0 0 0 2px #fde68a; }
 
 .login-sketch-toast {
@@ -1150,7 +1207,7 @@ body {
   font-size: 0.56rem;
   font-weight: 600;
   color: #ffffff;
-  background: #0072ff;
+  background: #ec4899;
 }
 
 .login-page-final-sketch {
@@ -1158,7 +1215,7 @@ body {
   align-items: center;
   justify-content: center;
   height: 100%;
-  color: #7000ff;
+  color: #be185d;
   opacity: 0.8;
 }
 
@@ -1173,9 +1230,9 @@ body {
   font-size: 0.8rem;
   font-weight: 500;
   white-space: nowrap;
-  background: rgba(15, 25, 60, 0.9);
+  background: rgba(60, 8, 36, 0.9);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 18px 35px rgba(0, 0, 0, 0.5), 0 0 18px rgba(0, 198, 255, 0.15);
+  box-shadow: 0 18px 35px rgba(0, 0, 0, 0.5), 0 0 18px rgba(249, 168, 212, 0.15);
   transform: translate3d(calc(var(--login-ry) * 0.8), calc(var(--login-rx) * -0.8), 0);
   transition: transform 0.3s ease-out, opacity 0.6s ease;
 }
@@ -1210,7 +1267,7 @@ body {
   border-radius: 20px;
   transform: rotateX(calc(var(--login-rx) * 0.3)) rotateY(calc(var(--login-ry) * 0.25));
   transition: transform 0.3s ease-out, box-shadow 0.3s ease;
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35), 0 0 40px rgba(0, 114, 255, 0.15);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35), 0 0 40px rgba(236, 72, 153, 0.15);
 }
 
 .login-card-3d:focus-within {

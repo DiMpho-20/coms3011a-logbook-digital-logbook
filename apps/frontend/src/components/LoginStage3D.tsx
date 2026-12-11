@@ -195,8 +195,8 @@ const CONTENT: Record<LoginStageVariant, BookContent> = {
     },
     badges: [
       { icon: ShieldCheck, color: "#34d399", text: "Secure sign-in" },
-      { icon: KeyRound, color: "#c4b5fd", text: "2FA ready" },
-      { icon: Clock, color: "#00c6ff", text: "Pick up where you left off" },
+      { icon: KeyRound, color: "#fbcfe8", text: "2FA ready" },
+      { icon: Clock, color: "#f9a8d4", text: "Pick up where you left off" },
     ],
   },
   "sign-up": {
@@ -209,8 +209,8 @@ const CONTENT: Record<LoginStageVariant, BookContent> = {
     },
     badges: [
       { icon: MailCheck, color: "#34d399", text: "Email-verified account" },
-      { icon: KeyRound, color: "#c4b5fd", text: "2FA when you want it" },
-      { icon: Download, color: "#00c6ff", text: "Export your data anytime" },
+      { icon: KeyRound, color: "#fbcfe8", text: "2FA when you want it" },
+      { icon: Download, color: "#f9a8d4", text: "Export your data anytime" },
     ],
   },
 };

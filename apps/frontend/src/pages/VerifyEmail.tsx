@@ -64,12 +64,12 @@ export const VerifyEmail: React.FC = () => {
               height: "56px",
               margin: "0 auto 1rem auto",
               borderRadius: "50%",
-              background: "linear-gradient(135deg, rgba(0, 198, 255, 0.2), rgba(140, 60, 255, 0.25))",
-              border: "1px solid rgba(140, 60, 255, 0.4)",
+              background: "linear-gradient(135deg, rgba(249, 168, 212, 0.2), rgba(219, 39, 119, 0.25))",
+              border: "1px solid rgba(219, 39, 119, 0.4)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              boxShadow: "0 0 20px rgba(0, 198, 255, 0.25)",
+              boxShadow: "0 0 20px rgba(249, 168, 212, 0.25)",
             }}
           >
             <svg
@@ -77,7 +77,7 @@ export const VerifyEmail: React.FC = () => {
               height="26"
               viewBox="0 0 24 24"
               fill="none"
-              stroke="#00c6ff"
+              stroke="#f9a8d4"
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -144,7 +144,7 @@ export const VerifyEmail: React.FC = () => {
           <a
             href="/login"
             style={{
-              color: "#00c6ff",
+              color: "#f9a8d4",
               fontWeight: 600,
               textDecoration: "none",
             }}
