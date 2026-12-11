@@ -68,6 +68,7 @@ describe("registration and email verification", () => {
 
     expect(res.status).toBe(201);
     expect(res.body.message).not.toMatch(/dev mode/);
+    expect(res.body.verificationRequired).toBe(true);
     const user = await prisma.user.findUnique({ where: { id: res.body.user.id } });
     expect(user?.isEmailVerified).toBe(false);
     expect(user?.emailVerificationToken).toBeTruthy();
@@ -79,6 +80,7 @@ describe("registration and email verification", () => {
     const res = await register("dev");
 
     expect(res.status).toBe(201);
+    expect(res.body.verificationRequired).toBe(false);
     const user = await prisma.user.findUnique({ where: { id: res.body.user.id } });
     expect(user?.isEmailVerified).toBe(true);
   });

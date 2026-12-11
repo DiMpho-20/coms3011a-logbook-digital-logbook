@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, MailCheck } from "lucide-react";
 import { registerSchema } from "@logbook/shared";
 import { api } from "../api/client";
 import { AuthLayout } from "../components/AuthLayout";
@@ -12,6 +12,9 @@ export const RegisterPage: React.FC = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [serverError, setServerError] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
+  // Set after a sign-up that needs email verification: the address the link
+  // was sent to. The form is swapped for a "check your email" screen.
+  const [checkEmailFor, setCheckEmailFor] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -41,6 +44,10 @@ export const RegisterPage: React.FC = () => {
       }
 
       setFormData({ fullName: "", email: "", password: "" });
+      if (response.data.verificationRequired) {
+        setCheckEmailFor(response.data.user?.email ?? formData.email);
+        return;
+      }
       setSuccessMsg(
         response.data.message ||
           "Account registered! Check your inbox for the verification link. If you don't see it within a minute, check your spam folder."
@@ -85,6 +92,10 @@ export const RegisterPage: React.FC = () => {
       </a>
       <LoginStage3D variant="sign-up">
       <GlassCard>
+        {checkEmailFor ? (
+          <CheckYourEmail email={checkEmailFor} />
+        ) : (
+        <>
         <div style={{ textAlign: "center", marginBottom: "2rem" }}>
           <div
             style={{
@@ -491,8 +502,71 @@ export const RegisterPage: React.FC = () => {
             Sign In
           </a>
         </p>
+        </>
+        )}
       </GlassCard>
       </LoginStage3D>
     </AuthLayout>
   );
 };
+/**
+ * Shown in place of the sign-up form once the account exists but the email
+ * still has to be verified, so the next step can't be missed.
+ */
+const CheckYourEmail: React.FC<{ email: string }> = ({ email }) => (
+  <div role="status" style={{ textAlign: "center" }}>
+    <div
+      style={{
+        width: "64px",
+        height: "64px",
+        margin: "0 auto 1.25rem auto",
+        borderRadius: "50%",
+        background: "linear-gradient(135deg, rgba(249, 168, 212, 0.2), rgba(219, 39, 119, 0.25))",
+        border: "1px solid rgba(219, 39, 119, 0.4)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        boxShadow: "0 0 20px rgba(249, 168, 212, 0.25)",
+      }}
+    >
+      <MailCheck size={30} color="#f9a8d4" aria-hidden="true" />
+    </div>
+    <h2 style={{ fontSize: "1.6rem", fontWeight: 700, color: "#ffffff", margin: 0 }}>
+      Check your email
+    </h2>
+    <p style={{ fontSize: "0.95rem", color: "rgba(255, 255, 255, 0.85)", marginTop: "0.75rem", lineHeight: 1.5 }}>
+      We sent a verification link to <strong style={{ color: "#ffffff" }}>{email}</strong>.
+      Click the link to activate your account, then sign in.
+    </p>
+    <p
+      style={{
+        fontSize: "0.85rem",
+        color: "rgba(255, 255, 255, 0.7)",
+        marginTop: "1rem",
+        padding: "0.75rem 1rem",
+        borderRadius: "10px",
+        background: "rgba(255, 255, 255, 0.06)",
+        border: "1px solid rgba(255, 255, 255, 0.12)",
+        lineHeight: 1.5,
+      }}
+    >
+      Can't find it? Check your <strong>spam</strong> or <strong>junk</strong> folder. The link
+      expires in 1 hour.
+    </p>
+    <a
+      href="/login"
+      style={{
+        display: "inline-block",
+        marginTop: "1.5rem",
+        padding: "0.75rem 1.5rem",
+        borderRadius: "10px",
+        background: "linear-gradient(135deg, #f472b6, #db2777)",
+        color: "#ffffff",
+        fontWeight: 600,
+        textDecoration: "none",
+      }}
+    >
+      Go to Sign In
+    </a>
+  </div>
+);

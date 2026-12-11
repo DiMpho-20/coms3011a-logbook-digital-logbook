@@ -3,6 +3,7 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 import { RegisterPage } from "../../pages/RegisterPage";
+import { api } from "../../api/client";
 
 // Mock the api client so registration calls don't hit the network
 vi.mock("../../api/client", () => {
@@ -107,5 +108,48 @@ describe("RegisterPage — client-side validation", () => {
     expect(
       await screen.findByText(/uppercase/i),
     ).toBeInTheDocument();
+  });
+});
+
+describe("RegisterPage — after a successful sign-up", () => {
+  function fillAndSubmit() {
+    setNativeValue(screen.getByPlaceholderText("John Doe"), "Test User");
+    setNativeValue(screen.getByPlaceholderText("name@example.com"), "new@example.com");
+    setNativeValue(screen.getByPlaceholderText("••••••••"), "Strong1Pass");
+    fireEvent.click(screen.getByRole("button", { name: /register/i }));
+  }
+
+  it("shows a check-your-email screen, with a spam hint, when verification is required", async () => {
+    vi.mocked(api.post).mockResolvedValueOnce({
+      data: {
+        message: "Account registered!",
+        verificationRequired: true,
+        user: { id: "u1", fullName: "Test User", email: "new@example.com" },
+      },
+    });
+    renderRegister();
+    fillAndSubmit();
+
+    expect(await screen.findByRole("heading", { name: /check your email/i })).toBeInTheDocument();
+    expect(screen.getByText("new@example.com")).toBeInTheDocument();
+    expect(screen.getByText(/spam/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /go to sign in/i })).toHaveAttribute("href", "/login");
+    // The form is gone, so it can't be submitted twice by accident.
+    expect(screen.queryByPlaceholderText("John Doe")).not.toBeInTheDocument();
+  });
+
+  it("keeps the form and shows the message when no verification is needed", async () => {
+    vi.mocked(api.post).mockResolvedValueOnce({
+      data: {
+        message: "User registered successfully. Email auto-verified (dev mode).",
+        verificationRequired: false,
+        user: { id: "u2", fullName: "Test User", email: "new@example.com" },
+      },
+    });
+    renderRegister();
+    fillAndSubmit();
+
+    expect(await screen.findByText(/auto-verified/i)).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /check your email/i })).not.toBeInTheDocument();
   });
 });

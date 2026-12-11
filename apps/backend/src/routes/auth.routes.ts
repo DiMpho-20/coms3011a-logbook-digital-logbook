@@ -136,7 +136,7 @@ async function finishSignIn(user: SignInUser, res: Response) {
   // BLOCK LOGIN IF EMAIL NOT VERIFIED
   if (!user.isEmailVerified) {
     return res.status(403).json({ 
-      error: "Please verify your email address before logging in." 
+      error: "Please verify your email address before signing in. Check your inbox for the link, and your spam or junk folder if it isn't there." 
     });
   }
 
@@ -231,6 +231,8 @@ router.post("/register", registerLimiter, async (req: Request, res: Response) =>
 
     return res.status(201).json({
       message,
+      // Tells the client to show its "check your email" screen.
+      verificationRequired: hasEmailConfig,
       user: { id: user.id, fullName: user.fullName, email: user.email },
     });
   } catch (err) {
