@@ -551,7 +551,7 @@ const CheckYourEmail: React.FC<{ email: string }> = ({ email }) => (
       }}
     >
       Can't find it? Check your <strong>spam</strong> or <strong>junk</strong> folder. The link
-      expires in 1 hour.
+      expires in 7 minutes. If it runs out, just sign in and we'll email you a new one.
     </p>
     <a
       href="/login"

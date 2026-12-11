@@ -47,6 +47,7 @@ import {
   sendPasswordResetEmail,
   sendDeletionScheduledEmail,
   isEmailConfigured,
+  VERIFICATION_LINK_MINUTES,
 } from "../utils/email.js";
 import prisma from "../prisma.js";
 
@@ -56,6 +57,10 @@ import prisma from "../prisma.js";
 const TOTP_TOLERANCE: [number, number] = [30, 0];
 
 const router = Router();
+
+function verificationLinkExpiry(): Date {
+  return new Date(Date.now() + VERIFICATION_LINK_MINUTES * 60 * 1000);
+}
 
 /**
  * Find the account for an email address, ignoring case.
@@ -135,8 +140,33 @@ async function finishSignIn(user: SignInUser, res: Response) {
 
   // BLOCK LOGIN IF EMAIL NOT VERIFIED
   if (!user.isEmailVerified) {
-    return res.status(403).json({ 
-      error: "Please verify your email address before signing in. Check your inbox for the link, and your spam or junk folder if it isn't there." 
+    // The link is short-lived, and registering again is refused for an
+    // address that already has an account. So once the link has expired, a
+    // sign-in with the right password sends a fresh one; otherwise the
+    // account could never be verified. Only after expiry, so repeated
+    // sign-in attempts can't be used to flood an inbox.
+    const linkExpired = !user.emailVerificationExpiry || user.emailVerificationExpiry <= new Date();
+    if (linkExpired && isEmailConfigured()) {
+      const verificationToken = generateRawToken();
+      await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          emailVerificationToken: hashToken(verificationToken),
+          emailVerificationExpiry: verificationLinkExpiry(),
+        },
+      });
+      try {
+        await sendVerificationEmail(user.email, verificationToken);
+      } catch (emailErr) {
+        console.error("Failed to resend verification email:", emailErr);
+      }
+      return res.status(403).json({
+        error: `Your verification link expired, so we've sent you a new one. Check your inbox (and your spam or junk folder). It expires in ${VERIFICATION_LINK_MINUTES} minutes.`,
+        verificationResent: true,
+      });
+    }
+    return res.status(403).json({
+      error: "Please verify your email address before signing in. Check your inbox for the link, and your spam or junk folder if it isn't there."
     });
   }
 
@@ -180,11 +210,11 @@ router.post("/register", registerLimiter, async (req: Request, res: Response) =>
 
     const passwordHash = await hashPassword(password);
 
-    // Generate Email Verification Token (1 hour validity).
+    // Generate the email verification token (valid for VERIFICATION_LINK_MINUTES).
     // The raw token goes in the email; only its digest is stored, so a read
     // of the users table cannot be used to verify someone else's address.
     const verificationToken = generateRawToken();
-    const verificationExpiry = new Date(Date.now() + 3600000); // 1 hour
+    const verificationExpiry = verificationLinkExpiry();
 
     const user = await prisma.user.create({
       data: {

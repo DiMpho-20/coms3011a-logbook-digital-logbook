@@ -28,14 +28,14 @@ logic like saved-filter persistence).
 
 ## What We Test
 
-1,721 tests in total: 878 backend across 50 files, 843 frontend across 57
+1,726 tests in total: 883 backend across 51 files, 843 frontend across 57
 files. Line coverage is **85.2% backend** (December 2026) and **80.5% frontend** (November 2026;
 see [Coverage](#coverage)). The per-area counts below were taken when each
 area was last described and have grown since. Per-file detail for the backend lives in
 [`apps/backend/TESTING.md`](https://github.com/DiMpho-20/coms3011a-logbook-digital-logbook/blob/main/apps/backend/TESTING.md); the summaries
 below cover the whole monorepo.
 
-### Backend — 878 tests across 50 files
+### Backend — 883 tests across 51 files
 
 - **Core API & infrastructure (63):** `api.test.ts` (27) — health, project
   CRUD, entry fields, entries, time summaries; plus `projectDelete` (6),
@@ -394,7 +394,7 @@ those.
 ## What We Don't Test (and Why)
 
 No suite proves everything; these are the gaps we know about, stated so a
-reader knows exactly where the assurance of 1,721 green tests stops.
+reader knows exactly where the assurance of 1,726 green tests stops.
 
 - **Full user journeys in a real browser.** There are no end-to-end tests
   (Playwright/Cypress) driving the deployed app. Component tests render
@@ -472,7 +472,7 @@ and Round 2 on 28 September 2026 (Sprint 3, SUS 72.5). The results are on the
 
 ## Proof of Passing Runs
 
-**Latest run: 2026-12-12 · 1,721 / 1,721 tests passing · 107 / 107 test files passing.**
+**Latest run: 2026-12-12 · 1,726 / 1,726 tests passing · 108 / 108 test files passing.**
 The captures below are the 2026-10-11 run (1,616 tests, 98 files), kept exactly as they
 were recorded; both suites have grown since, and the totals at the top of this page are
 the current ones.

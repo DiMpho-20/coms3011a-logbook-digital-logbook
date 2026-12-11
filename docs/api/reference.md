@@ -53,8 +53,10 @@ Create a new user account.
 
 **Response `201`:**
 ```json
-{ "message": "User registered successfully. Email auto-verified (dev mode).", "user": { "id": "...", "fullName": "...", "email": "..." } }
+{ "message": "Account registered! Check your inbox for the verification link...", "verificationRequired": true, "user": { "id": "...", "fullName": "...", "email": "..." } }
 ```
+`verificationRequired` is `true` when an email service is set up: a verification link was emailed and expires in **7 minutes**. With no email service (local development) the account is verified at once and it is `false`.
+
 **Errors:** `409` (duplicate email), `400` (validation failure)
 
 ---
@@ -100,7 +102,7 @@ No session token is issued yet. `twoFactorToken` proves the password step
 succeeded; it is valid for five minutes and only for
 [`POST /api/auth/login/2fa`](#post-apiauthlogin2fa).
 
-**Errors:** `401` (wrong password or unknown email — identical message), `403` (unverified account), `429` (too many attempts)
+**Errors:** `401` (wrong password or unknown email — identical message), `403` (unverified account; if its verification link has expired, a new one is emailed and the response carries `"verificationResent": true`), `429` (too many attempts)
 
 ---
 

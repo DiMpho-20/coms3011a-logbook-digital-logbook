@@ -121,6 +121,9 @@ async function send(toEmail: string, subject: string, html: string): Promise<voi
 
 // ── Public API ───────────────────────────────────────────────────────────
 
+/** How long an email verification link stays valid. */
+export const VERIFICATION_LINK_MINUTES = 7;
+
 export async function sendVerificationEmail(toEmail: string, token: string) {
   const verifyLink = `${APP_URL}/verify-email?token=${token}`;
 
@@ -151,6 +154,10 @@ export async function sendVerificationEmail(toEmail: string, token: string) {
           </p>
           <p style="color: #00c6ff; font-size: 13px; word-break: break-all;">
             ${verifyLink}
+          </p>
+          <p style="color: #94a3b8; font-size: 14px;">
+            This link expires in ${VERIFICATION_LINK_MINUTES} minutes. If it expires, sign in with
+            your email and password and we'll send you a new one.
           </p>
         </div>
       `,

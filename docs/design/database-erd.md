@@ -381,7 +381,7 @@ plain text.
 
 Authentication-related columns:
 
-- `is_email_verified`, `email_verification_token`, `email_verification_expiry` — email ownership is proven before login is allowed. The token is 32 random bytes, expires after one hour, and only its SHA-256 digest is stored.
+- `is_email_verified`, `email_verification_token`, `email_verification_expiry` — email ownership is proven before login is allowed. The token is 32 random bytes, expires after seven minutes, and only its SHA-256 digest is stored.
 - `two_factor_secret`, `is_two_factor_enabled` — optional TOTP two-factor authentication. The secret is encrypted with AES-256-GCM before storage. It is staged at setup time and only becomes active (`is_two_factor_enabled = true`) after the user proves their authenticator works.
 - `scheduled_deletion_at` — set when the user deletes their account. The account stays usable for a 30-day grace period and is erased by the hourly purge job, or at the next sign-in attempt, once this date has passed.
 

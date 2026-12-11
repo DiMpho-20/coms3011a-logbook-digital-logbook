@@ -51,7 +51,10 @@ of each review is in [`docs/project/audits/`](docs/project/audits/).
 - Added a **Continue with Google** button to the sign-in and sign-up pages. Google checks who the person is, so the app never sees a password for them.
 - A Google sign-in links to an existing account with the same email, or creates a new one. Two-factor still applies if it is on.
 - Turned on real verification emails (Brevo) on the live app, so new email-and-password accounts must confirm their address.
-- Added 26 tests for the Google sign-in flow.
+- After signing up, people now see a **Check your email** screen that names their address and reminds them to look in spam or junk.
+- Verification links now expire after **7 minutes**. If a link runs out, signing in sends a fresh one.
+- Fixed a two-factor bug: a code typed just as it changed over was refused. The previous code is now accepted too.
+- Added 35 tests for Google sign-in, the check-your-email screen, the link expiry and two-factor timing.
 
 ## Known issues I haven't fixed yet
 

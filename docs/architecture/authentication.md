@@ -52,7 +52,7 @@ From `schema.prisma`:
 | `full_name` | `varchar(255)` | |
 | `is_email_verified` | `boolean` | Login is refused until true |
 | `email_verification_token` | `varchar(255)` nullable | SHA-256 digest of the emailed token |
-| `email_verification_expiry` | `timestamp` nullable | One hour from issue |
+| `email_verification_expiry` | `timestamp` nullable | Seven minutes from issue |
 | `two_factor_secret` | `varchar(255)` nullable | Encrypted TOTP secret (see §4.4) |
 | `is_two_factor_enabled` | `boolean` | |
 | `scheduled_deletion_at` | `timestamp` nullable | Set when the user schedules deletion |
@@ -331,7 +331,7 @@ From `auth.routes.ts`:
 
 ```ts
 const verificationToken = generateRawToken();
-const verificationExpiry = new Date(Date.now() + 3600000);
+const verificationExpiry = verificationLinkExpiry(); // 7 minutes
 
 const user = await prisma.user.create({
   data: {
@@ -344,8 +344,12 @@ const user = await prisma.user.create({
 
 - **The stored value is a digest, not the raw token.** A database read cannot
   be turned into a verification of the attacker's own email.
-- **One-hour expiry.** Both the verification token and the reset token are
-  valid for one hour.
+- **Short expiry.** The verification link is valid for seven minutes
+  (`VERIFICATION_LINK_MINUTES`) and the reset link for one hour. Registering
+  again is refused for an existing address, so when an unverified account
+  signs in with the right password after its link has expired, a fresh link
+  is emailed. Nothing is resent while a link is still valid, so repeated
+  sign-ins cannot flood an inbox.
 - **Single use.** Both are nulled or deleted upon consumption. The reset flow
   also deletes every other reset row for that user in a single transaction,
   so a leaked token from an earlier request cannot be used after a later

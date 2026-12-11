@@ -74,7 +74,7 @@ apps/
     ├── src/middleware/    requireAuth, CORS allowlist, rate limits, error handler
     ├── src/utils/         entry formats and versions, expressions, automation, reminders, push, crypto
     ├── src/jobs/          recurring entries, reminder pushes, deleted-account purge
-    ├── src/__tests__/     50 Supertest suites against a real PostgreSQL database
+    ├── src/__tests__/     51 Supertest suites against a real PostgreSQL database
     └── prisma/            schema (23 models) and migrations
 packages/shared/           @logbook/shared — types and Zod schemas used by both apps
 docs/                      documentation, one folder per subject (see below)
@@ -138,7 +138,7 @@ The frontend takes one build-time variable, `VITE_API_URL` (absolute API base UR
 
 ## Testing
 
-1,721 tests in 107 files, measured 2026-12-12 — 878 backend tests in 50 Supertest suites against a real PostgreSQL database, and 843 frontend tests in 57 files (Testing Library + jsdom).
+1,726 tests in 108 files, measured 2026-12-12 — 883 backend tests in 51 Supertest suites against a real PostgreSQL database, and 843 frontend tests in 57 files (Testing Library + jsdom).
 
 ```bash
 npm test --workspace=apps/backend     # 70 s locally
