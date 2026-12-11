@@ -18,9 +18,11 @@ import {
 import { requireAuth } from "../middleware/auth.middleware.js";
 import { groupStats, timelineStats, evaluateExpression } from "../controllers/stats.controller.js";
 import { updateRecurrence } from "../controllers/recurrence.controller.js";
+import { rejectMalformedIds } from "../middleware/uuidParams.middleware.js";
 
 
 const router = Router();
+rejectMalformedIds(router);
 
 // User-scoped listing across projects. Declared before the project-scoped
 // route so "/entries" is never mistaken for a project id.

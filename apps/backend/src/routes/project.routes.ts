@@ -10,8 +10,10 @@ import {
   deleteProject,
 } from "../controllers/project.controller.js";
 import { requireAuth } from "../middleware/auth.middleware.js";
+import { rejectMalformedIds } from "../middleware/uuidParams.middleware.js";
 
 const router = Router();
+rejectMalformedIds(router);
 
 router.post("/projects", requireAuth, createProject);
 router.get("/projects", requireAuth, getProjects);
