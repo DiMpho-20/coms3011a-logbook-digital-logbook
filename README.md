@@ -83,6 +83,9 @@ npm run build --workspace=packages/shared     # the backend imports @logbook/sha
 cp apps/backend/.env.example apps/backend/.env
 # Set DATABASE_URL and JWT_SECRET; blank out any placeholder you are not using.
 # The dev script generates the Prisma client and rebuilds the shared package for you.
+# Running `npx prisma generate` yourself also needs DATABASE_URL set (prisma.config.ts
+# reads it even though generate never connects), and the backend `tsc` build fails
+# until the client has been generated.
 
 cd apps/backend && npx prisma migrate deploy && cd ../..
 

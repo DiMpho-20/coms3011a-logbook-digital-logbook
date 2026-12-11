@@ -1,11 +1,36 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
+import fs from 'fs'
 import path from 'path'
 
+// Must match DEFAULT_API_URL in src/api/client.ts.
+const DEFAULT_API_URL = 'https://digital-logbook-backend-latest.onrender.com/api'
+
+// Emits dist/_headers (Cloudflare Pages security headers) from
+// _headers.template, with connect-src set to the origin of the API this
+// build calls. A hard-coded origin would block every API request the moment
+// the backend moved.
+function securityHeaders(mode: string): Plugin {
+  return {
+    name: 'security-headers',
+    apply: 'build',
+    generateBundle() {
+      const env = { ...loadEnv(mode, import.meta.dirname, 'VITE_'), ...process.env }
+      const apiOrigin = new URL(env.VITE_API_URL?.trim() || DEFAULT_API_URL).origin
+      const template = fs.readFileSync(path.resolve(import.meta.dirname, '_headers.template'), 'utf8')
+      this.emitFile({
+        type: 'asset',
+        fileName: '_headers',
+        source: template.replaceAll('__API_ORIGIN__', apiOrigin),
+      })
+    },
+  }
+}
+
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [react()],
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), securityHeaders(mode)],
 
   resolve: {
     alias: {
@@ -88,4 +113,4 @@ export default defineConfig({
       thresholds: { lines: 78 },
     },
   },
-})
+}))
