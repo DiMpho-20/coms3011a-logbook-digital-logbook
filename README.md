@@ -20,7 +20,7 @@ Since then I (Dineo) have maintained this copy on my own, to make the project my
 
 - Moved hosting to my own accounts (Cloudflare Pages for the frontend; Render and Neon for the API and database), so the live app above runs the latest `main`.
 - Fixed bugs and closed gaps the group did not reach before the due date, including email addresses being case-sensitive, computed fields that could block an entry from saving, email verification being skipped on one provider, missing database indexes and out-of-date dependencies.
-- Recorded each round of review and its fixes in [`docs/project/audits/`](docs/project/audits/).
+- Recorded each round of review and its fixes in [`docs/project/audits/`](docs/project/audits/). A short, plain list of everything I changed is in [`CHANGES-SINCE-SUBMISSION.md`](CHANGES-SINCE-SUBMISSION.md).
 
 How I used an AI tool during that work is described in [`docs/project/ai-assistance.md`](docs/project/ai-assistance.md).
 
