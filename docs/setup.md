@@ -263,6 +263,8 @@ until they are added. Repository settings → Actions → Secrets:
 | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare dashboard → Workers & Pages → the account ID in the sidebar |
 | `CLOUDFLARE_PAGES_PROJECT` *(variable, not a secret)* | Cloudflare → Workers & Pages → the project's name; set it only if it differs from the default `coms3011a-logbook` |
 
+The GitHub deploy job creates the Pages project on its first run if it does not exist, so a new Cloudflare account needs no dashboard step. Pick a name that is free on pages.dev (the default is taken by the original account) and set it as `CLOUDFLARE_PAGES_PROJECT`; then add the new `https://<name>.pages.dev` origin to the API's `CORS_ORIGINS` on Render.
+
 GitHub deploys too. `.github/workflows/ci.yml` runs the same CI job on every
 push to `main` and every pull request, then a `deploy` job — after that job
 passes, on `main` only — calls the same Render deploy hook and publishes to the
