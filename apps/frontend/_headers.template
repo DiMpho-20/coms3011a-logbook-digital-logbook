@@ -1,0 +1,16 @@
+# Security headers for the static frontend. Cloudflare Pages (and Netlify)
+# read this file from the build output and apply it to every response.
+#
+# This is a template: vite.config.ts writes it to dist/_headers at build time
+# and replaces __API_ORIGIN__ with the origin of VITE_API_URL (the API_URL
+# repository variable in CI), so connect-src always names the backend the
+# build actually calls.
+# style-src needs 'unsafe-inline' for React style={...} attributes.
+# img-src allows data: and blob: for uploaded avatars and the 2FA QR code.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' __API_ORIGIN__; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
