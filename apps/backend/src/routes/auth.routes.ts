@@ -50,6 +50,11 @@ import {
 } from "../utils/email.js";
 import prisma from "../prisma.js";
 
+// A code is valid for a 30-second window. Accept the previous window too, so
+// a code typed (or a request sent) just as the window turns over still works.
+// RFC 6238 recommends allowing one step back for this kind of delay.
+const TOTP_TOLERANCE: [number, number] = [30, 0];
+
 const router = Router();
 
 /**
@@ -453,7 +458,7 @@ router.post("/login/2fa", twoFactorLimiter, async (req: Request, res: Response) 
     }
   } else {
     const secret = decryptTwoFactorSecret(user.twoFactorSecret);
-    const isValid = verifySync({ token: code, secret });
+    const isValid = verifySync({ token: code, secret, epochTolerance: TOTP_TOLERANCE });
 
     if (!isValid.valid) {
       return res.status(401).json({ error: "Invalid authentication code" });
@@ -729,6 +734,7 @@ router.post("/2fa/verify-setup", requireAuth, async (req: AuthenticatedRequest, 
   const isValid = verifySync({
     token: parseResult.data.token,
     secret: decryptTwoFactorSecret(user.twoFactorSecret),
+    epochTolerance: TOTP_TOLERANCE,
   });
 
   if (!isValid.valid) {

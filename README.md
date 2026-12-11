@@ -138,7 +138,7 @@ The frontend takes one build-time variable, `VITE_API_URL` (absolute API base UR
 
 ## Testing
 
-1,717 tests in 107 files, measured 2026-12-12 — 876 backend tests in 50 Supertest suites against a real PostgreSQL database, and 841 frontend tests in 57 files (Testing Library + jsdom).
+1,719 tests in 107 files, measured 2026-12-12 — 878 backend tests in 50 Supertest suites against a real PostgreSQL database, and 841 frontend tests in 57 files (Testing Library + jsdom).
 
 ```bash
 npm test --workspace=apps/backend     # 70 s locally

@@ -283,6 +283,26 @@ describe("BUG-005 — recovery codes", () => {
     expect(res.body.usedRecoveryCode).toBe(false);
   });
 
+  it("accepts a code from the window that just ended", async () => {
+    // Codes roll over every 30 seconds. One typed just before the turn must
+    // still work when it arrives just after it.
+    const previous = generateSync({ secret: enrolSecret, epoch: Math.floor(Date.now() / 1000) - 30 });
+    const res = await request(app)
+      .post("/api/auth/login/2fa")
+      .send({ twoFactorToken: await passwordStep(ENROL_EMAIL), code: previous });
+
+    expect(res.status).toBe(200);
+  });
+
+  it("refuses a code that is more than one window old", async () => {
+    const stale = generateSync({ secret: enrolSecret, epoch: Math.floor(Date.now() / 1000) - 90 });
+    const res = await request(app)
+      .post("/api/auth/login/2fa")
+      .send({ twoFactorToken: await passwordStep(ENROL_EMAIL), code: stale });
+
+    expect(res.status).toBe(401);
+  });
+
   it("refuses to regenerate without the right password", async () => {
     const res = await request(app)
       .post("/api/auth/2fa/recovery-codes")
