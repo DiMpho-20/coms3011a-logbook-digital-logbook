@@ -45,7 +45,7 @@ Create a new user account.
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | `fullName` | string | Yes | |
-| `email` | string | Yes | Must be a valid email; unique |
+| `email` | string | Yes | Must be a valid email; unique. Trimmed and lowercased before it is stored, so case never matters |
 | `password` | string | Yes | Min 8 chars, at least one uppercase letter and one digit |
 
 **Response `201`:**
@@ -424,7 +424,9 @@ id in braces:
   from a previously stored value.
 - A field may not use itself, directly or through a loop of computed fields.
 - A referenced value that an entry left empty counts as `0`. A result that is
-  not a finite number (for example, dividing by zero) rejects the entry.
+  not a finite number (for example, dividing by zero) leaves that computed
+  value empty for the entry, along with any computed field that uses it; the
+  entry itself still saves. Statistics skip entries without a value.
 - The web app lets people write `{Field name}` and converts names to ids
   before calling the API. The API itself only accepts ids.
 

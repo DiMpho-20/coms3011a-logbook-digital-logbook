@@ -36,10 +36,33 @@ import {
 } from "../utils/tokens.js";
 import { requireAuth, AuthenticatedRequest } from "../middleware/auth.middleware.js";
 import { loginLimiter, twoFactorLimiter, registerLimiter } from "../middleware/rateLimit.middleware.js";
-import { sendVerificationEmail, sendPasswordResetEmail, sendDeletionScheduledEmail } from "../utils/email.js";
+import {
+  sendVerificationEmail,
+  sendPasswordResetEmail,
+  sendDeletionScheduledEmail,
+  isEmailConfigured,
+} from "../utils/email.js";
 import prisma from "../prisma.js";
 
 const router = Router();
+
+/**
+ * Find the account for an email address, ignoring case.
+ *
+ * The shared schemas lowercase every address on the way in, so new accounts
+ * are stored in lowercase and the exact lookup finds them. Accounts created
+ * before that change may hold capitals, which is what the case-insensitive
+ * fallback is for. The exact match goes first so that, if an older inbox has
+ * two accounts differing only in case, the one typed exactly still wins.
+ */
+async function findUserByEmail(email: string) {
+  const exact = await prisma.user.findUnique({ where: { email } });
+  if (exact) return exact;
+  return prisma.user.findFirst({
+    where: { email: { equals: email, mode: "insensitive" } },
+    orderBy: { createdAt: "asc" },
+  });
+}
 
 /**
  * Spend a recovery code, atomically.
@@ -85,7 +108,7 @@ router.post("/register", registerLimiter, async (req: Request, res: Response) =>
 
     const { fullName, email, password } = parseResult.data;
 
-    const existingUser = await prisma.user.findUnique({ where: { email } });
+    const existingUser = await findUserByEmail(email);
     if (existingUser) {
       return res.status(409).json({ error: "An account with this email already exists" });
     }
@@ -109,10 +132,8 @@ router.post("/register", registerLimiter, async (req: Request, res: Response) =>
       },
     });
 
-    // Check if any email provider is configured (Resend > Gmail SMTP)
-    const hasEmailConfig =
-      process.env.RESEND_API_KEY ||
-      (process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD);
+    // The same check the email sender makes (Brevo, then Resend, then Gmail).
+    const hasEmailConfig = isEmailConfigured();
 
     if (hasEmailConfig) {
       // Send verification email
@@ -125,7 +146,7 @@ router.post("/register", registerLimiter, async (req: Request, res: Response) =>
       // Dev mode: auto-verify and log the link
       console.log(`\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
       console.log(`  📧 EMAIL VERIFICATION (no SMTP configured)`);
-      console.log(`  Verify link: http://localhost:5173/verify-email?token=${verificationToken}`);
+      console.log(`  Verify link: ${process.env.APP_URL || "http://localhost:5173"}/verify-email?token=${verificationToken}`);
       console.log(`  Auto-verifying account for development...`);
       console.log(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`);
 
@@ -200,7 +221,7 @@ router.post("/login", loginLimiter, async (req: Request, res: Response) => {
 
   const { email, password } = parseResult.data;
 
-  const user = await prisma.user.findUnique({ where: { email } });
+  const user = await findUserByEmail(email);
   if (!user || !user.passwordHash) {
     return res.status(401).json({ error: "Invalid email or password" });
   }
@@ -348,7 +369,7 @@ router.post("/forgot-password", async (req: Request, res: Response) => {
   }
 
   const { email } = parseResult.data;
-  const user = await prisma.user.findUnique({ where: { email } });
+  const user = await findUserByEmail(email);
 
   // Return success even if user not found to prevent email enumeration attacks
   if (!user) {

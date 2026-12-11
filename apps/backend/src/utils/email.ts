@@ -25,6 +25,17 @@ function resolveProvider(): EmailProvider {
 
 const provider: EmailProvider = resolveProvider();
 
+/**
+ * Whether any real email provider is set up. Registration uses this to decide
+ * between sending a verification email and auto-verifying in development, so
+ * it has to agree with resolveProvider: checking only some providers here once
+ * auto-verified every account on a Brevo-only server (audit 2026-12-11, H3).
+ * Read from the environment on each call so tests can switch it.
+ */
+export function isEmailConfigured(): boolean {
+  return resolveProvider() !== "dev";
+}
+
 // Gmail transporter (only created when credentials are present)
 const transporter =
   provider === "gmail"

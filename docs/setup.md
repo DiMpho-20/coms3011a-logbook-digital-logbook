@@ -56,8 +56,8 @@ cp apps/backend/.env.example apps/backend/.env
 
 Then edit `apps/backend/.env`. The example is a template, not working values:
 **delete or blank every placeholder you are not replacing with a real value.**
-A leftover placeholder such as `RESEND_API_KEY=re_xxxxxxxxxxxxx` makes the
-backend believe email is configured, so new accounts are no longer
+A leftover placeholder such as `RESEND_API_KEY=re_xxxxxxxxxxxxx` (or any
+`BREVO_*`, `RESEND_*` or `GMAIL_*` pair) makes the backend believe email is configured, so new accounts are no longer
 auto-verified and cannot sign in.
 
 **Required for local development:**
@@ -79,8 +79,9 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 
 | Variable(s) | Feature | Without it |
 |---|---|---|
-| `RESEND_API_KEY`, `RESEND_FROM` | Email via [Resend](https://resend.com) (recommended) | Accounts are auto-verified; links are logged to the backend console |
-| `GMAIL_USER`, `GMAIL_APP_PASSWORD` | Email via Gmail SMTP (used only when Resend is not set) | As above |
+| `BREVO_API_KEY`, `BREVO_FROM_EMAIL`, `BREVO_FROM_NAME` | Email via [Brevo](https://www.brevo.com) over HTTPS (recommended on Render, whose free tier blocks SMTP); used first when set | Accounts are auto-verified; links are logged to the backend console. In production the server logs a warning at startup |
+| `RESEND_API_KEY`, `RESEND_FROM` | Email via [Resend](https://resend.com) (used when Brevo is not set) | As above |
+| `GMAIL_USER`, `GMAIL_APP_PASSWORD` | Email via Gmail SMTP (used only when neither Brevo nor Resend is set) | As above |
 | `TWO_FACTOR_ENCRYPTION_KEY` | Encrypts 2FA secrets | Enabling 2FA returns `503`. Never change it once set: existing 2FA users would be locked out |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `GOOGLE_TOKEN_ENCRYPTION_KEY` | Google Calendar sync | The Calendar page reports that Google Calendar is not configured |
 | `GEMINI_API_KEY` (and optionally `GEMINI_MODEL`) | The AI help assistant | The assistant answers `503` and the chat says it is unavailable |
@@ -358,7 +359,7 @@ mobile modes, and keep the reports with the submission.
 | Login says **"Invalid email or password."** with correct details, and the Vite terminal shows `http proxy error … ECONNREFUSED` | The backend is not running, so the frontend gets no response and falls back to that message | Start the backend (`npm run dev --workspace=backend`) and check it prints `Backend running on http://localhost:3000` |
 | Backend fails with `Cannot find module '…/@logbook/shared/dist/index.js'` | The shared package has not been built | `npm run build --workspace=packages/shared`, then start the backend again |
 | You are signed out every time the backend restarts; the backend logs `JWT_SECRET is not set` | No `JWT_SECRET`, so a new one is generated per process | Set `JWT_SECRET` in `apps/backend/.env` |
-| New accounts cannot sign in: "Please verify your email address" | A real or placeholder email key is set, so auto-verification is off | Use the emailed link, or remove the placeholder `RESEND_*`/`GMAIL_*` values for local development |
+| New accounts cannot sign in: "Please verify your email address" | A real or placeholder email key is set, so auto-verification is off | Use the emailed link, or remove the placeholder `BREVO_*`/`RESEND_*`/`GMAIL_*` values for local development |
 | Enabling 2FA returns an error about an encryption key | `TWO_FACTOR_ENCRYPTION_KEY` is not set | Set it and restart the backend |
 | VS Code shows "An environment file is configured but terminal environment injection is disabled" | A notice from the Python extension, unrelated to this project | Ignore it; the backend loads `.env` itself |
 

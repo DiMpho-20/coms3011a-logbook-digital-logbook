@@ -10,34 +10,68 @@ const referencesOf = (formula: string) => [...formula.matchAll(REFERENCE)].map((
  * always from this calculation, never from a value stored earlier, which may
  * be stale. `targets` limits the result to those fields (and whatever they
  * depend on); by default every computed field is calculated.
+ *
+ * A formula that cannot produce a number for these values — a division by
+ * zero, most often, when a field it divides by is 0 or blank — is left out of
+ * the result instead of throwing, and so is every computed field that depends
+ * on it. The caller stores no value for a field that is left out. Throwing
+ * here used to reject the whole entry, so one optional field could stop a
+ * student saving their work (audit 2026-12-11, H2).
  */
 export function calculateComputedValues(fields: Field[], values: Record<string, unknown>, targets?: string[]) {
   const computed = new Map(fields.filter((item) => item.type === "COMPUTED" && item.formula).map((item) => [item.id, item]));
-  const calculated: Record<string, number> = {};
+  // null marks a field worked out and found to have no value.
+  const calculated: Record<string, number | null> = {};
 
-  const evaluate = (field: Field, visiting: Set<string>): number => {
+  const evaluate = (field: Field, visiting: Set<string>): number | null => {
     if (field.id in calculated) return calculated[field.id];
     if (visiting.has(field.id)) throw new Error(`Formula for ${field.id} refers back to itself`);
     visiting.add(field.id);
+    let dependencyMissing = false;
     const expression = field.formula!.replace(REFERENCE, (_token, fieldId: string) => {
       const dependency = computed.get(fieldId);
-      const value = dependency ? evaluate(dependency, visiting) : Number(values[fieldId] ?? 0);
+      if (dependency) {
+        const result = evaluate(dependency, visiting);
+        if (result === null) {
+          dependencyMissing = true;
+          return "0";
+        }
+        return String(result);
+      }
+      const value = Number(values[fieldId] ?? 0);
       return Number.isFinite(value) ? String(value) : "0";
     });
     visiting.delete(field.id);
     if (!/^[0-9+\-*/().\s]+$/.test(expression)) throw new Error(`Invalid formula for ${field.id}`);
+    if (dependencyMissing) {
+      calculated[field.id] = null;
+      return null;
+    }
     // Safe after the character whitelist: no names, property access, or calls are possible.
     const result = Function(`"use strict"; return (${expression})`)();
-    if (!Number.isFinite(result)) throw new Error(`Formula for ${field.id} did not produce a number`);
-    calculated[field.id] = result;
-    return result;
+    calculated[field.id] = typeof result === "number" && Number.isFinite(result) ? result : null;
+    return calculated[field.id];
   };
 
   for (const field of computed.values()) {
     if (!targets || targets.includes(field.id)) evaluate(field, new Set());
   }
-  if (!targets) return calculated;
-  return Object.fromEntries(Object.entries(calculated).filter(([id]) => targets.includes(id)));
+  const results: Record<string, number> = {};
+  for (const [id, value] of Object.entries(calculated)) {
+    if (value !== null && (!targets || targets.includes(id))) results[id] = value;
+  }
+  return results;
+}
+
+/**
+ * The computed fields that have a formula but no result in `computedValues`:
+ * those whose formula could not be worked out for this entry. An update
+ * clears them, so an old result never outlives the numbers it came from.
+ */
+export function uncomputedFields(fields: Field[], computedValues: Record<string, number>): string[] {
+  return fields
+    .filter((field) => field.type === "COMPUTED" && field.formula && !(field.id in computedValues))
+    .map((field) => field.id);
 }
 
 /**
