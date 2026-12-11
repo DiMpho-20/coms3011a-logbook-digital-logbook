@@ -64,7 +64,7 @@ apps/
     ├── src/middleware/    requireAuth, CORS allowlist, rate limits, error handler
     ├── src/utils/         entry formats and versions, expressions, automation, reminders, push, crypto
     ├── src/jobs/          recurring entries, reminder pushes, deleted-account purge
-    ├── src/__tests__/     45 Supertest suites against a real PostgreSQL database
+    ├── src/__tests__/     48 Supertest suites against a real PostgreSQL database
     └── prisma/            schema (23 models) and migrations
 packages/shared/           @logbook/shared — types and Zod schemas used by both apps
 docs/                      documentation, one folder per subject (see below)
@@ -128,7 +128,7 @@ The frontend takes one build-time variable, `VITE_API_URL` (absolute API base UR
 
 ## Testing
 
-1,646 tests in 100 files, measured 2026-11-25 — 816 backend tests in 45 Supertest suites against a real PostgreSQL database, and 830 frontend tests in 55 files (Testing Library + jsdom).
+1,670 tests in 103 files, measured 2026-12-11 — 840 backend tests in 48 Supertest suites against a real PostgreSQL database, and 830 frontend tests in 55 files (Testing Library + jsdom).
 
 ```bash
 npm test --workspace=apps/backend     # 70 s locally
@@ -177,4 +177,4 @@ Commits follow Conventional Commits with a lowercase type and a body that says w
 
 ## Status
 
-Sprint 1, 2 and 3 requirements are complete and every user story has passing acceptance tests; My Grades, Google Calendar sync and the AI help assistant sit beyond them. The board, the per-story owners and the retrospectives are in [`docs/project/methodology.md`](docs/project/methodology.md); open engineering work is in the round-2 audit, [`docs/project/audits/audit-2026-11-25-round2.md`](docs/project/audits/audit-2026-11-25-round2.md).
+Sprint 1, 2 and 3 requirements are complete and every user story has passing acceptance tests; My Grades, Google Calendar sync and the AI help assistant sit beyond them. The board, the per-story owners and the retrospectives are in [`docs/project/methodology.md`](docs/project/methodology.md); open engineering work is in the round-3 audit, [`docs/project/audits/audit-2026-12-11.md`](docs/project/audits/audit-2026-12-11.md). How AI tools were used is noted in [`docs/project/ai-assistance.md`](docs/project/ai-assistance.md).

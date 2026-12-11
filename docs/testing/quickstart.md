@@ -51,7 +51,7 @@ All files |   84.23 |    79.79 |    92.7 |   85.16
 
 The project **must stay above 50% combined coverage** — that is the figure the
 marking rubric reads. Where it stands (coverage measured 2026-10-11, when the
-suite ran 1,616 tests; it now runs 1,646):
+suite ran 1,616 tests; it now runs 1,670):
 
 | Workspace | % Lines |
 |---|---|
