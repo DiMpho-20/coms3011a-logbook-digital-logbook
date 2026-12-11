@@ -11,6 +11,9 @@ endpoint: request a path under it, such as `/api/health`.
 `Authorization: Bearer <token>` header. Obtain one via the
 [`POST /api/auth/login`](#post-apiauthlogin) endpoint.
 
+**Ids:** every `:id` and `:projectId` in a path is a UUID. A value that is not
+one answers `404`, the same as an id that matches nothing.
+
 ---
 
 ## Health & Diagnostics

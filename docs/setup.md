@@ -102,7 +102,7 @@ npx prisma generate
 npx prisma migrate deploy
 ```
 
-> The migration history was squashed on 2026-09-27 into a baseline, `prisma/migrations/0_init`, which creates the core schema (eighteen tables, enums, unique indexes and foreign keys) on an empty database. Dated migrations after it add the rest — push subscriptions, dashboard layouts, unique entry-field names, profile fields, My Grades, assessment reminders and saved filters — for twenty-three tables in all. `npx prisma migrate deploy` applies them in order, so it bootstraps a fresh Neon project end-to-end; there is no need for `prisma db push`, and new schema changes should arrive as dated migrations (`npx prisma migrate dev --name <change>`).
+> The migration history was squashed on 2026-09-27 into a baseline, `prisma/migrations/0_init`, which creates the core schema (eighteen tables, enums, unique indexes and foreign keys) on an empty database. Dated migrations after it add the rest — push subscriptions, dashboard layouts, unique entry-field names, profile fields, My Grades, assessment reminders and saved filters, then the session token version and the foreign-key indexes the schema declares — for twenty-three tables in all. `npx prisma migrate deploy` applies them in order, so it bootstraps a fresh Neon project end-to-end; there is no need for `prisma db push`, and new schema changes should arrive as dated migrations (`npx prisma migrate dev --name <change>`).
 
 ### 6. Run development servers
 
