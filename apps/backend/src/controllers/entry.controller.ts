@@ -5,7 +5,7 @@ import { DATABASE_UNAVAILABLE, isDatabaseUnavailable } from "../utils/readRetry.
 import type { AuthenticatedRequest } from "../middleware/auth.middleware.js";
 import { createEntrySchema, updateEntrySchema } from "../schemas/entry.schema.js";
 import type { Entry } from "@logbook/shared";
-import { calculateComputedValues } from "../utils/computedFields.js";
+import { calculateComputedValues, uncomputedFields } from "../utils/computedFields.js";
 import { cleanTagNames, resolveTagIds } from "../utils/tags.js";
 import { validateEntryValues, findMissingRequiredField, isEmptyValue, findBadReference } from "../utils/entryValues.js";
 import type { SnapshotField } from "../utils/entryFormat.js";
@@ -391,7 +391,11 @@ export const updateEntry = async (req: AuthenticatedRequest, res: Response) => {
         const missing = findMissingRequiredField(fields, { ...valueMap, ...computedValues });
         if (missing) throw new Error(`"${missing.name}" is required.`);
 
-        for (const [fieldId, value] of Object.entries({ ...validated.values, ...computedValues })) {
+        // A computed field with no result this time (say its divisor is now 0)
+        // is cleared rather than left holding the result of older numbers.
+        const cleared = Object.fromEntries(uncomputedFields(fields, computedValues).map((fieldId) => [fieldId, ""]));
+
+        for (const [fieldId, value] of Object.entries({ ...validated.values, ...cleared, ...computedValues })) {
           // Clearing a field removes its row rather than storing "". The
           // required-field check above already ran against the full value
           // map, so a required field cannot be emptied this way.

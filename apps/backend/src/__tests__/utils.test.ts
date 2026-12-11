@@ -5,6 +5,7 @@ import jwt from "jsonwebtoken";
 import {
   affectedComputedFields,
   calculateComputedValues,
+  uncomputedFields,
   validateFormula,
 } from "../utils/computedFields.js";
 
@@ -51,12 +52,38 @@ describe("calculateComputedValues", () => {
     expect(() => calculateComputedValues(fields, {})).toThrow(/Invalid formula/);
   });
 
-  it("throws when formula result is not finite", () => {
+  // Audit 2026-12-11, H2: a result that is not a finite number used to throw,
+  // which rejected the whole entry. It now leaves only that field empty.
+  it("leaves a field out when its result is not finite, instead of throwing", () => {
     const fields: Field[] = [
       { id: "x", type: "NUMBER", formula: null },
       { id: "div", type: "COMPUTED", formula: "1 / {x}" },
     ];
-    expect(() => calculateComputedValues(fields, { x: 0 })).toThrow(/did not produce a number/);
+    expect(calculateComputedValues(fields, { x: 0 })).toEqual({});
+    expect(calculateComputedValues(fields, {})).toEqual({});
+  });
+
+  it("leaves out fields that depend on one with no result, and keeps the rest", () => {
+    const fields: Field[] = [
+      { id: "pages", type: "NUMBER", formula: null },
+      { id: "hours", type: "NUMBER", formula: null },
+      { id: "rate", type: "COMPUTED", formula: "{pages} / {hours}" },
+      { id: "rateX2", type: "COMPUTED", formula: "{rate} * 2" },
+      { id: "pagesX2", type: "COMPUTED", formula: "{pages} * 2" },
+    ];
+    expect(calculateComputedValues(fields, { pages: 10, hours: 0 })).toEqual({ pagesX2: 20 });
+    expect(calculateComputedValues(fields, { pages: 10, hours: 0 }, ["rateX2"])).toEqual({});
+    expect(calculateComputedValues(fields, { pages: 10, hours: 2 })).toEqual({ rate: 5, rateX2: 10, pagesX2: 20 });
+  });
+
+  it("uncomputedFields names the computed fields that got no result", () => {
+    const fields: Field[] = [
+      { id: "x", type: "NUMBER", formula: null },
+      { id: "div", type: "COMPUTED", formula: "1 / {x}" },
+      { id: "plus", type: "COMPUTED", formula: "{x} + 1" },
+    ];
+    const values = calculateComputedValues(fields, { x: 0 });
+    expect(uncomputedFields(fields, values)).toEqual(["div"]);
   });
 
   it("allows computed fields to reference other computed fields", () => {
