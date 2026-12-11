@@ -12,9 +12,19 @@ A web logbook for university students: projects, the work logged against them, t
 | **Repository** | <https://github.com/DiMpho-20/coms3011a-logbook-digital-logbook> |
 | **Course mirror (Wits Gitea)** | <https://sdp.ms.wits.ac.za/no-boys-just-bugs/coms3011a-logbook-digital-logbook> |
 
-> **What is deployed is the submitted snapshot** (`79903cb`, 11 October 2026). The 33 commits since then — helmet and the CORS allowlist on the API, the five split pages, the re-grouped documentation — are on `main` and are not live. Re-deploy before demonstrating anything newer; see `docs/project/audits/audit-2026-11-25-round2.md` (P2-3).
+## About this repository
 
-The API runs on Render's free tier and sleeps when idle; a cron-job.org pinger wakes it from 06:00 to midnight (`docs/setup.md`, "Keeping the API awake"). Outside those hours the first request can take up to a minute.
+Digital Logbook was built as a group project by the five members of **no-boys-just-bugs** for COMS3011A at Wits. The group's final submission is commit `79903cb` (11 October 2026); every member's work is credited in [`docs/project/methodology.md`](docs/project/methodology.md) and the rest of the documentation.
+
+Since then I (Dineo) have maintained this copy on my own, to make the project my own and keep it working:
+
+- Moved hosting to my own accounts (Cloudflare Pages for the frontend; Render and Neon for the API and database), so the live app above runs the latest `main`.
+- Fixed bugs and closed gaps the group did not reach before the due date, including email addresses being case-sensitive, computed fields that could block an entry from saving, email verification being skipped on one provider, missing database indexes and out-of-date dependencies.
+- Recorded each round of review and its fixes in [`docs/project/audits/`](docs/project/audits/).
+
+How I used an AI tool during that work is described in [`docs/project/ai-assistance.md`](docs/project/ai-assistance.md).
+
+The API runs on Render's free tier and sleeps when idle, so the first request after a quiet spell can take up to a minute.
 
 ## What it does
 

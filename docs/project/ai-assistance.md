@@ -1,8 +1,14 @@
 # Use of AI tools
 
-I used Claude (Anthropic) as a debugging aid in December 2026, after the course ended. It
-helped me audit the finished project and trace issues that are easy to miss in a normal
-review, such as email case-sensitivity, a formula edge case that blocked saving, and a
-configuration mismatch between two files. I reviewed, tested and committed every change
-myself. The findings and fixes are recorded in
+After the group submission, I used Claude (Anthropic) as a reviewer and debugging aid,
+not as a replacement for my own work. I used it to:
+
+- Audit the finished code base and point out gaps I could easily miss on my own, such as
+  edge cases, mismatches between files, and checks that could quietly fail.
+- Suggest where to look next: likely bugs, slow queries, security weaknesses and
+  out-of-date dependencies.
+- Help me understand why each problem happened, so I can explain and defend the fixes.
+
+I decided what to fix, then reviewed, ran and tested every change before it went into
+`main`. The findings and fixes are recorded in
 [`audits/audit-2026-12-11.md`](audits/audit-2026-12-11.md).
