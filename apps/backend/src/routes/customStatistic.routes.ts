@@ -7,8 +7,10 @@ import {
   updateCustomStatistic,
   deleteCustomStatistic,
 } from "../controllers/customStatistic.controller.js";
+import { rejectMalformedIds } from "../middleware/uuidParams.middleware.js";
 
 const router = Router();
+rejectMalformedIds(router);
 
 // US17 — saved custom statistics, scoped to a project exactly as the
 // expression endpoint they are built on is.

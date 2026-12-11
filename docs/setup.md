@@ -55,10 +55,12 @@ cp apps/backend/.env.example apps/backend/.env
 ```
 
 Then edit `apps/backend/.env`. The example is a template, not working values:
-**delete or blank every placeholder you are not replacing with a real value.**
-A leftover placeholder such as `RESEND_API_KEY=re_xxxxxxxxxxxxx` (or any
-`BREVO_*`, `RESEND_*` or `GMAIL_*` pair) makes the backend believe email is configured, so new accounts are no longer
-auto-verified and cannot sign in.
+set `DATABASE_URL` and `JWT_SECRET`, and replace or blank any other placeholder you
+use. The email provider keys ship commented out, so a straight copy runs with
+no email: new accounts are auto-verified and links are logged to the console.
+Uncomment one provider only with real values. A placeholder such as
+`RESEND_API_KEY=re_xxxxxxxxxxxxx` left active makes the backend believe email is
+configured, so new accounts are no longer auto-verified and cannot sign in.
 
 **Required for local development:**
 
@@ -100,7 +102,7 @@ npx prisma generate
 npx prisma migrate deploy
 ```
 
-> The migration history was squashed on 2026-09-27 into a baseline, `prisma/migrations/0_init`, which creates the core schema (eighteen tables, enums, unique indexes and foreign keys) on an empty database. Dated migrations after it add the rest — push subscriptions, dashboard layouts, unique entry-field names, profile fields, My Grades, assessment reminders and saved filters — for twenty-three tables in all. `npx prisma migrate deploy` applies them in order, so it bootstraps a fresh Neon project end-to-end; there is no need for `prisma db push`, and new schema changes should arrive as dated migrations (`npx prisma migrate dev --name <change>`).
+> The migration history was squashed on 2026-09-27 into a baseline, `prisma/migrations/0_init`, which creates the core schema (eighteen tables, enums, unique indexes and foreign keys) on an empty database. Dated migrations after it add the rest — push subscriptions, dashboard layouts, unique entry-field names, profile fields, My Grades, assessment reminders and saved filters, then the session token version and the foreign-key indexes the schema declares — for twenty-three tables in all. `npx prisma migrate deploy` applies them in order, so it bootstraps a fresh Neon project end-to-end; there is no need for `prisma db push`, and new schema changes should arrive as dated migrations (`npx prisma migrate dev --name <change>`).
 
 ### 6. Run development servers
 
