@@ -233,8 +233,8 @@ If notifications never appear, check in order: the browser's site permission for
 
 | Part | Host | Address |
 |---|---|---|
-| Frontend | Cloudflare Pages | <https://coms3011a-logbook.pages.dev> |
-| API | Render (Docker, from the repository `Dockerfile`) | <https://digital-logbook-backend-latest.onrender.com/api> |
+| Frontend | Cloudflare Pages | <https://coms3011a-logbook-dineo.pages.dev> |
+| API | Render (Docker, from the repository `Dockerfile`) | <https://digital-logbook-api-dineo.onrender.com/api> |
 | Database | Neon (PostgreSQL) | `DATABASE_URL` in the Render environment |
 | Documentation | Netlify (MkDocs) | <https://no-boys-just-bugs-digital-logbook-doc.netlify.app/> |
 
@@ -262,7 +262,7 @@ until they are added. Repository settings → Actions → Secrets:
 | `CLOUDFLARE_API_TOKEN` | Cloudflare → My Profile → API Tokens → a token with *Cloudflare Pages: Edit* |
 | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare dashboard → Workers & Pages → the account ID in the sidebar |
 | `CLOUDFLARE_PAGES_PROJECT` *(variable, not a secret)* | Cloudflare → Workers & Pages → the project's name; set it only if it differs from the default `coms3011a-logbook` |
-| `API_URL` *(variable, GitHub only)* | The API's public address ending in `/api`, e.g. `https://<service>.onrender.com/api`; set it only if the API is not the default `digital-logbook-backend-latest`. The frontend build and the post-deploy wake-up both use it. |
+| `API_URL` *(variable, GitHub only)* | The API's public address ending in `/api`, e.g. `https://<service>.onrender.com/api`; set it only if the API is not the default `digital-logbook-api-dineo`. The frontend build and the post-deploy wake-up both use it. |
 
 The GitHub deploy job creates the Pages project on its first run if it does not exist, so a new Cloudflare account needs no dashboard step. Pick a name that is free on pages.dev (the default is taken by the original account) and set it as `CLOUDFLARE_PAGES_PROJECT`; then add the new `https://<name>.pages.dev` origin to the API's `CORS_ORIGINS` on Render.
 
@@ -334,7 +334,7 @@ entries, open work (overdue, upcoming, undated), two modules with weighted
 assessments, a saved statistic and a reminder:
 
 ```bash
-DEMO_API_URL=https://digital-logbook-backend-latest.onrender.com/api \
+DEMO_API_URL=https://digital-logbook-api-dineo.onrender.com/api \
 DATABASE_URL=<the database that API uses> \
 npm run seed:demo --workspace=apps/backend
 ```

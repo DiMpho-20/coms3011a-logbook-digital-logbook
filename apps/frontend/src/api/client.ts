@@ -4,7 +4,7 @@ import axios from "axios";
 // one it uses is named in VITE_API_URL (see .env.production); the literal is
 // only what a build packaged without that variable falls back on, and was the
 // only value this file honoured before.
-const DEFAULT_API_URL = "https://digital-logbook-backend-latest.onrender.com/api";
+const DEFAULT_API_URL = "https://digital-logbook-api-dineo.onrender.com/api";
 
 export const api = axios.create({
   // Local Vite dev server proxies /api to localhost:3000 (see vite.config.ts).

@@ -5,7 +5,7 @@ import fs from 'fs'
 import path from 'path'
 
 // Must match DEFAULT_API_URL in src/api/client.ts.
-const DEFAULT_API_URL = 'https://digital-logbook-backend-latest.onrender.com/api'
+const DEFAULT_API_URL = 'https://digital-logbook-api-dineo.onrender.com/api'
 
 // Emits dist/_headers (Cloudflare Pages security headers) from
 // _headers.template, with connect-src set to the origin of the API this

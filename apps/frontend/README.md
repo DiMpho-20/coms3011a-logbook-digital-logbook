@@ -85,7 +85,7 @@ The frontend will be available at `http://localhost:5173`.
 `src/api/client.ts` chooses the API address by build mode, with no environment variable to set:
 
 * **Development** (`npm run dev`): `/api`, proxied to the local backend.
-* **Production build** (`npm run build`): the Render backend, `https://digital-logbook-backend-latest.onrender.com/api`.
+* **Production build** (`npm run build`): the Render backend, `https://digital-logbook-api-dineo.onrender.com/api`.
 
 ### Push notifications in development
 
