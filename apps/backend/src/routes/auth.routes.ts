@@ -36,7 +36,12 @@ import {
 } from "../utils/tokens.js";
 import { requireAuth, AuthenticatedRequest } from "../middleware/auth.middleware.js";
 import { loginLimiter, twoFactorLimiter, registerLimiter } from "../middleware/rateLimit.middleware.js";
-import { sendVerificationEmail, sendPasswordResetEmail, sendDeletionScheduledEmail } from "../utils/email.js";
+import {
+  sendVerificationEmail,
+  sendPasswordResetEmail,
+  sendDeletionScheduledEmail,
+  isEmailConfigured,
+} from "../utils/email.js";
 import prisma from "../prisma.js";
 
 const router = Router();
@@ -127,10 +132,8 @@ router.post("/register", registerLimiter, async (req: Request, res: Response) =>
       },
     });
 
-    // Check if any email provider is configured (Resend > Gmail SMTP)
-    const hasEmailConfig =
-      process.env.RESEND_API_KEY ||
-      (process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD);
+    // The same check the email sender makes (Brevo, then Resend, then Gmail).
+    const hasEmailConfig = isEmailConfigured();
 
     if (hasEmailConfig) {
       // Send verification email
@@ -143,7 +146,7 @@ router.post("/register", registerLimiter, async (req: Request, res: Response) =>
       // Dev mode: auto-verify and log the link
       console.log(`\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
       console.log(`  📧 EMAIL VERIFICATION (no SMTP configured)`);
-      console.log(`  Verify link: http://localhost:5173/verify-email?token=${verificationToken}`);
+      console.log(`  Verify link: ${process.env.APP_URL || "http://localhost:5173"}/verify-email?token=${verificationToken}`);
       console.log(`  Auto-verifying account for development...`);
       console.log(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`);
 
