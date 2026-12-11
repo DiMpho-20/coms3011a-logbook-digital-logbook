@@ -6,7 +6,10 @@ WORKDIR /app
 COPY package*.json ./
 COPY apps/backend/package*.json ./apps/backend/
 
-RUN npm config set registry https://registry.npmmirror.com
+# Install from the official npm registry. To build behind a mirror, pass
+# --build-arg NPM_REGISTRY=<url> rather than editing this file.
+ARG NPM_REGISTRY=https://registry.npmjs.org
+RUN npm config set registry "$NPM_REGISTRY"
 RUN npm install --no-audit --no-fund
 
 COPY apps/backend/prisma/schema.prisma ./apps/backend/prisma/
