@@ -104,6 +104,16 @@ succeeded; it is valid for five minutes and only for
 
 ---
 
+### Google sign-in: `GET /api/auth/google/url`, `GET /api/auth/google/callback`, `POST /api/auth/google/complete`
+
+"Continue with Google" creates or signs in to an account without a password.
+
+1. `GET /api/auth/google/url?nonce=<16–128 chars of A-Z a-z 0-9 _ ->` returns `{ "url": "..." }`, Google's sign-in address. The page keeps the same nonce in `sessionStorage`. `503` when `GOOGLE_LOGIN_REDIRECT_URI` (or the client id or secret) is not set; `400` for a missing nonce.
+2. Google redirects to `/api/auth/google/callback`, which redirects the browser to `APP_URL/login#google=<hand-off token>` (five minutes), or to `APP_URL/login#googleError=<denied|expired|failed|unverified|conflict>`. The account is the one already linked to that Google id; otherwise the account with the same email, which is linked and marked verified; otherwise a new verified account with no password.
+3. `POST /api/auth/google/complete` with `{ "token": "...", "nonce": "..." }` answers exactly as [`POST /api/auth/login`](#post-apiauthlogin) does, including `requiresTwoFactor`. `401` when the token has expired or the nonce is from another browser.
+
+An account with no password cannot use password sign-in, delete itself, disable 2FA or regenerate recovery codes until its owner sets a password through `forgot-password`; those routes answer `400` saying so.
+
 ### `POST /api/auth/login/2fa`
 
 Complete sign-in after `POST /api/auth/login` returned `requiresTwoFactor`.

@@ -40,11 +40,18 @@ of each review is in [`docs/project/audits/`](docs/project/audits/).
 
 **Improvements**
 - Updated packages with known security problems (17 warnings down to 1).
-- Added 45 tests for the fixes above. All 1,691 tests pass.
+- Added 45 tests for the fixes above. All 1,691 tests passed at that point.
 
 **New look**
 - Pink and clean design: pink buttons and highlights, a soft blush sidebar, mauve-grey text and rounder corners. It only changes colour values in the stylesheet, so the app is no slower.
 - The landing and sign-in pages are now soft pink. Every 3D, glow and motion effect is kept.
+
+## 12 December 2026: Continue with Google
+
+- Added a **Continue with Google** button to the sign-in and sign-up pages. Google checks who the person is, so the app never sees a password for them.
+- A Google sign-in links to an existing account with the same email, or creates a new one. Two-factor still applies if it is on.
+- Turned on real verification emails (Brevo) on the live app, so new email-and-password accounts must confirm their address.
+- Added 26 tests for the Google sign-in flow.
 
 ## Known issues I haven't fixed yet
 

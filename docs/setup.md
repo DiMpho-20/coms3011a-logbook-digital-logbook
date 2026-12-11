@@ -68,7 +68,7 @@ configured, so new accounts are no longer auto-verified and cannot sign in.
 |---|---|
 | `DATABASE_URL` | Neon connection string (Neon dashboard → Connection Details). Contains the database password. |
 | `PORT` | Backend port, normally `3000` (the Vite proxy expects it). |
-| `APP_URL` | Frontend URL, `http://localhost:5173` locally. Used in email links and the Google Calendar redirect. |
+| `APP_URL` | Frontend URL, `http://localhost:5173` locally. Used in email links, the Google Calendar redirect and the return from Google sign-in. |
 | `JWT_SECRET` | Signs login tokens. Optional locally, but without it the backend generates a new secret on every start, so **every restart signs you out**. Required in production, where the server refuses to start without it. |
 
 Generate any secret in this guide with:
@@ -86,6 +86,7 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 | `GMAIL_USER`, `GMAIL_APP_PASSWORD` | Email via Gmail SMTP (used only when neither Brevo nor Resend is set) | As above |
 | `TWO_FACTOR_ENCRYPTION_KEY` | Encrypts 2FA secrets | Enabling 2FA returns `503`. Never change it once set: existing 2FA users would be locked out |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `GOOGLE_TOKEN_ENCRYPTION_KEY` | Google Calendar sync | The Calendar page reports that Google Calendar is not configured |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_LOGIN_REDIRECT_URI` | "Continue with Google" sign-in and sign-up. The redirect URI is `<API URL>/api/auth/google/callback` and must also be listed on the OAuth client in Google Cloud | The Google button says Google sign-in is not set up; email and password sign-in still work |
 | `GEMINI_API_KEY` (and optionally `GEMINI_MODEL`) | The AI help assistant | The assistant answers `503` and the chat says it is unavailable |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (and optionally `VAPID_SUBJECT`) | Push notifications for reminders (see [Push notifications](#push-notifications)) | Reminders stay in-app only; the backend logs `VAPID keys not set` on start |
 | `RATE_LIMIT_*`, `RATE_LIMIT_DISABLED`, `TRUST_PROXY_HOPS` | Rate-limit tuning | Sensible defaults apply; see the comments in `.env.example` |
