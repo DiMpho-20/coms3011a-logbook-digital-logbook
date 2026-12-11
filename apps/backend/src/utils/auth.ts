@@ -139,3 +139,44 @@ export function verifyTwoFactorPendingToken(token: string): string | null {
     return null;
   }
 }
+
+/**
+ * "Continue with Google" carries a nonce from the browser that started it,
+ * through Google and back. The browser keeps the same nonce in sessionStorage
+ * and must present it to finish, so a sign-in started in one browser cannot be
+ * completed in another. That stops an attacker from tricking someone into
+ * signing in to the attacker's account.
+ */
+export function generateGoogleState(nonce: string): string {
+  return jwt.sign({ nonce, purpose: "google-state" }, JWT_SECRET, { expiresIn: "10m" });
+}
+
+export function verifyGoogleState(state: string): string | null {
+  try {
+    const payload = jwt.verify(state, JWT_SECRET) as { nonce?: string; purpose?: string };
+    return payload.purpose === "google-state" && typeof payload.nonce === "string" ? payload.nonce : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Hand-off from the Google callback to the frontend. The callback is a browser
+ * redirect, so it cannot return JSON; it passes this short-lived token in the
+ * URL fragment (which browsers never send to a server), and the frontend
+ * trades it, with its nonce, for a normal sign-in response.
+ */
+export function generateGoogleHandoffToken(userId: string, nonce: string): string {
+  return jwt.sign({ userId, nonce, purpose: "google-login" }, JWT_SECRET, { expiresIn: "5m" });
+}
+
+export function verifyGoogleHandoffToken(token: string, nonce: string): string | null {
+  try {
+    const payload = jwt.verify(token, JWT_SECRET) as { userId?: string; nonce?: string; purpose?: string };
+    return payload.purpose === "google-login" && payload.nonce === nonce && typeof payload.userId === "string"
+      ? payload.userId
+      : null;
+  } catch {
+    return null;
+  }
+}

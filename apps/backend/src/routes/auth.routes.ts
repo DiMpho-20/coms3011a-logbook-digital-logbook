@@ -19,7 +19,13 @@ import {
   generateToken,
   generateTwoFactorPendingToken,
   verifyTwoFactorPendingToken,
+  generateGoogleState,
+  verifyGoogleState,
+  generateGoogleHandoffToken,
+  verifyGoogleHandoffToken,
 } from "../utils/auth.js";
+import { exchangeGoogleCode, googleSignInUrl, isGoogleSignInConfigured } from "../services/googleSignIn.js";
+import { Prisma } from "@prisma/client";
 import {
   encryptTwoFactorSecret,
   decryptTwoFactorSecret,
@@ -94,6 +100,60 @@ async function issueRecoveryCodes(userId: string): Promise<string[]> {
     }),
   ]);
   return codes;
+}
+
+/**
+ * Everything a sign-in does once the person has proved who they are, by
+ * password or through Google: refuse an account whose deletion grace period has
+ * passed or whose email is unverified, hand over to two-factor if it is on,
+ * otherwise issue the session. One function, so both ways in obey the same rules.
+ */
+/**
+ * An account made with "Continue with Google" has no password until its owner
+ * sets one, so the actions guarded by a password check say how to get one.
+ */
+const NO_PASSWORD =
+  "Your account signs in with Google and has no password yet. Set one with \"Forgot password\" on the sign-in page, then try again.";
+
+type SignInUser = NonNullable<Awaited<ReturnType<typeof findUserByEmail>>>;
+
+async function finishSignIn(user: SignInUser, res: Response) {
+  // Scheduled for deletion?
+  if (user.scheduledDeletionAt) {
+    if (user.scheduledDeletionAt <= new Date()) {
+      // Grace period expired — hard delete now and reject login
+      await prisma.user.delete({ where: { id: user.id } });
+      return res.status(401).json({ error: "Invalid email or password" });
+    }
+    // Grace period active — allow login, but surface the date below
+  }
+
+  // BLOCK LOGIN IF EMAIL NOT VERIFIED
+  if (!user.isEmailVerified) {
+    return res.status(403).json({ 
+      error: "Please verify your email address before logging in." 
+    });
+  }
+
+  // If 2FA is enabled, don't issue token yet — require TOTP code
+  if (user.isTwoFactorEnabled) {
+    // The password has verified. Hand back a short-lived, purpose-scoped
+    // token that /login/2fa will demand — that token is what makes the second
+    // step part of *this* sign-in rather than a standalone way in (BUG-006).
+    return res.json({
+      requiresTwoFactor: true,
+      email: user.email,
+      twoFactorToken: generateTwoFactorPendingToken(user.id),
+    });
+  }
+
+  const token = generateToken(user.id, user.tokenVersion);
+  return res.json({
+    message: "Login successful",
+    user: { id: user.id, fullName: user.fullName, email: user.email },
+    token,
+    scheduledDeletionAt: user.scheduledDeletionAt?.toISOString() ?? null,
+  });
 }
 
 // ---------------------------------------------------------
@@ -231,42 +291,129 @@ router.post("/login", loginLimiter, async (req: Request, res: Response) => {
     return res.status(401).json({ error: "Invalid email or password" });
   }
 
-  // Scheduled for deletion?
-  if (user.scheduledDeletionAt) {
-    if (user.scheduledDeletionAt <= new Date()) {
-      // Grace period expired — hard delete now and reject login
-      await prisma.user.delete({ where: { id: user.id } });
-      return res.status(401).json({ error: "Invalid email or password" });
+  return finishSignIn(user, res);
+});
+
+// ---------------------------------------------------------
+// "Continue with Google": GET /google/url, GET /google/callback,
+// POST /google/complete
+// ---------------------------------------------------------
+//
+// 1. The page asks /google/url for Google's sign-in address, passing a random
+//    nonce it also keeps in sessionStorage.
+// 2. Google sends the browser to /google/callback, which finds or creates the
+//    account and redirects to the frontend's /login with a five-minute
+//    hand-off token in the URL fragment.
+// 3. The login page posts that token and its nonce to /google/complete and
+//    gets back exactly what /login returns, so two-factor and the deletion
+//    grace period work the same way for both ways in.
+
+const GOOGLE_NOT_CONFIGURED =
+  "Google sign-in has not been set up on this server yet. Use your email and password instead.";
+
+/** A browser-made nonce: long enough to be unguessable, short enough to fit a URL. */
+const NONCE = /^[A-Za-z0-9_-]{16,128}$/;
+
+type GoogleOutcome = "denied" | "expired" | "failed" | "unverified" | "conflict";
+
+function redirectToLogin(res: Response, fragment: string) {
+  const appUrl = process.env.APP_URL || "http://localhost:5173";
+  return res.redirect(`${appUrl}/login#${fragment}`);
+}
+
+const googleError = (res: Response, outcome: GoogleOutcome) => redirectToLogin(res, `googleError=${outcome}`);
+
+/**
+ * The account for a Google identity: the one already linked to it; otherwise
+ * the account with the same email, which is linked now (Google has verified
+ * the person owns that inbox, which is all email verification proves);
+ * otherwise a new account with no password.
+ */
+async function findOrCreateGoogleUser(profile: { sub: string; email: string; name: string | null }) {
+  const linked = await prisma.user.findUnique({ where: { googleId: profile.sub } });
+  if (linked) return linked;
+
+  const email = profile.email.trim().toLowerCase();
+  const existing = await findUserByEmail(email);
+  if (existing) {
+    // Already linked to a different Google account: never re-point it silently.
+    if (existing.googleId && existing.googleId !== profile.sub) return null;
+    return prisma.user.update({
+      where: { id: existing.id },
+      data: {
+        googleId: profile.sub,
+        isEmailVerified: true,
+        emailVerificationToken: null,
+        emailVerificationExpiry: null,
+      },
+    });
+  }
+
+  const fullName = (profile.name?.trim() || email.split("@")[0]).slice(0, 100);
+  try {
+    return await prisma.user.create({
+      data: { email, fullName, googleId: profile.sub, passwordHash: null, isEmailVerified: true },
+    });
+  } catch (error) {
+    // Two callbacks for the same new person racing: the other one won.
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      return prisma.user.findUnique({ where: { googleId: profile.sub } });
     }
-    // Grace period active — allow login, but surface the date below
+    throw error;
+  }
+}
+
+router.get("/google/url", (req: Request, res: Response) => {
+  if (!isGoogleSignInConfigured()) {
+    return res.status(503).json({ error: GOOGLE_NOT_CONFIGURED });
+  }
+  const nonce = typeof req.query.nonce === "string" ? req.query.nonce : "";
+  if (!NONCE.test(nonce)) {
+    return res.status(400).json({ error: "Missing or invalid sign-in nonce" });
+  }
+  return res.json({ url: googleSignInUrl(generateGoogleState(nonce)) });
+});
+
+router.get("/google/callback", async (req: Request, res: Response) => {
+  const { code, state, error } = req.query;
+  if (error === "access_denied") return googleError(res, "denied");
+  if (typeof code !== "string" || typeof state !== "string") return googleError(res, "failed");
+  if (!isGoogleSignInConfigured()) return googleError(res, "failed");
+
+  const nonce = verifyGoogleState(state);
+  if (!nonce) return googleError(res, "expired");
+
+  try {
+    const profile = await exchangeGoogleCode(code);
+    if (!profile.emailVerified) return googleError(res, "unverified");
+
+    const user = await findOrCreateGoogleUser(profile);
+    if (!user) return googleError(res, "conflict");
+
+    return redirectToLogin(res, `google=${encodeURIComponent(generateGoogleHandoffToken(user.id, nonce))}`);
+  } catch (err) {
+    console.error("Google sign-in callback failed:", err);
+    return googleError(res, "failed");
+  }
+});
+
+router.post("/google/complete", loginLimiter, async (req: Request, res: Response) => {
+  const { token, nonce } = req.body ?? {};
+  if (typeof token !== "string" || typeof nonce !== "string") {
+    return res.status(400).json({ error: "Missing Google sign-in token" });
   }
 
-  // BLOCK LOGIN IF EMAIL NOT VERIFIED
-  if (!user.isEmailVerified) {
-    return res.status(403).json({ 
-      error: "Please verify your email address before logging in." 
-    });
+  const userId = verifyGoogleHandoffToken(token, nonce);
+  if (!userId) {
+    return res.status(401).json({ error: "Your Google sign-in has expired. Please try again." });
   }
 
-  // If 2FA is enabled, don't issue token yet — require TOTP code
-  if (user.isTwoFactorEnabled) {
-    // The password has verified. Hand back a short-lived, purpose-scoped
-    // token that /login/2fa will demand — that token is what makes the second
-    // step part of *this* sign-in rather than a standalone way in (BUG-006).
-    return res.json({
-      requiresTwoFactor: true,
-      email: user.email,
-      twoFactorToken: generateTwoFactorPendingToken(user.id),
-    });
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) {
+    return res.status(401).json({ error: "Your Google sign-in has expired. Please try again." });
   }
 
-  const token = generateToken(user.id, user.tokenVersion);
-  return res.json({
-    message: "Login successful",
-    user: { id: user.id, fullName: user.fullName, email: user.email },
-    token,
-    scheduledDeletionAt: user.scheduledDeletionAt?.toISOString() ?? null,
-  });
+  return finishSignIn(user, res);
 });
 
 // ---------------------------------------------------------
@@ -452,8 +599,12 @@ router.delete("/account", requireAuth, async (req: AuthenticatedRequest, res: Re
   const userId = req.userId!;
   const user = await prisma.user.findUnique({ where: { id: userId } });
 
-  if (!user || !user.passwordHash) {
+  if (!user) {
     return res.status(404).json({ error: "User not found" });
+  }
+
+  if (!user.passwordHash) {
+    return res.status(400).json({ error: NO_PASSWORD });
   }
 
   const isPasswordValid = await comparePassword(parseResult.data.confirmPassword, user.passwordHash);
@@ -620,6 +771,10 @@ router.post("/2fa/disable", requireAuth, async (req: AuthenticatedRequest, res: 
     return res.status(400).json({ error: "Two-factor authentication is not enabled" });
   }
 
+  if (!user.passwordHash) {
+    return res.status(400).json({ error: NO_PASSWORD });
+  }
+
   const isPasswordValid = await comparePassword(parseResult.data.password, user.passwordHash);
   if (!isPasswordValid) {
     return res.status(401).json({ error: "Incorrect password" });
@@ -690,6 +845,9 @@ router.post(
     // Regenerating invalidates every existing code, so it is gated on the
     // password exactly as disabling 2FA is — otherwise a borrowed session
     // could quietly mint itself a permanent way back in.
+    if (!user.passwordHash) {
+      return res.status(400).json({ error: NO_PASSWORD });
+    }
     const isPasswordValid = await comparePassword(parseResult.data.password, user.passwordHash);
     if (!isPasswordValid) {
       return res.status(401).json({ error: "Incorrect password" });

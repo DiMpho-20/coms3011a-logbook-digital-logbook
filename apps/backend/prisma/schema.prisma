@@ -67,7 +67,13 @@ enum ReminderSource {
 model User {
   id                      String            @id @default(uuid()) @db.Uuid
   email                   String            @unique @db.VarChar(255)
-  passwordHash            String            @map("password_hash") @db.VarChar(255)
+  // Null for an account created through "Continue with Google" that has never
+  // set a password. Such an account signs in with Google, or sets a password
+  // through "Forgot password".
+  passwordHash            String?           @map("password_hash") @db.VarChar(255)
+  // Google's stable account id ("sub"), set once the account has signed in
+  // with Google.
+  googleId                String?           @unique @map("google_id") @db.VarChar(255)
   fullName                String            @map("full_name") @db.VarChar(255)
   isEmailVerified         Boolean           @default(false) @map("is_email_verified")
   emailVerificationToken  String?           @map("email_verification_token") @db.VarChar(255)
