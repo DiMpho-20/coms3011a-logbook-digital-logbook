@@ -1,7 +1,7 @@
 /**
  * Builds a demo account with realistic data, for presentations and markers.
  *
- *   DEMO_API_URL=https://digital-logbook-backend-latest.onrender.com/api \
+ *   DEMO_API_URL=https://digital-logbook-api-dineo.onrender.com/api \
  *   DATABASE_URL=<the same database that API uses> \
  *   npm run seed:demo --workspace=apps/backend
  *

@@ -4,7 +4,7 @@ This page documents every endpoint exposed by the Digital Logbook backend
 API. All endpoints are prefixed with `/api` and return JSON responses.
 
 **Base URL (production):**
-`https://digital-logbook-backend-latest.onrender.com/api` — a prefix, not an
+`https://digital-logbook-api-dineo.onrender.com/api` — a prefix, not an
 endpoint: request a path under it, such as `/api/health`.
 
 **Authentication:** Most endpoints require a JWT in the

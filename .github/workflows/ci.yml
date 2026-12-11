@@ -164,8 +164,8 @@ jobs:
       RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT || 'coms3011a-logbook' }}
-      API_URL: ${{ vars.API_URL || 'https://digital-logbook-backend-latest.onrender.com/api' }}
+      CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT || 'coms3011a-logbook-dineo' }}
+      API_URL: ${{ vars.API_URL || 'https://digital-logbook-api-dineo.onrender.com/api' }}
 
     steps:
       # Render rebuilds the API from main; the container runs any pending

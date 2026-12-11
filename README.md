@@ -6,8 +6,8 @@ A web logbook for university students: projects, the work logged against them, t
 
 | | |
 |---|---|
-| **Live app** | <https://coms3011a-logbook.pages.dev> |
-| **API** | <https://digital-logbook-backend-latest.onrender.com> (`/api`, e.g. [`/api/health`](https://digital-logbook-backend-latest.onrender.com/api/health)) |
+| **Live app** | <https://coms3011a-logbook-dineo.pages.dev> |
+| **API** | <https://digital-logbook-api-dineo.onrender.com> (`/api`, e.g. [`/api/health`](https://digital-logbook-api-dineo.onrender.com/api/health)) |
 | **Documentation** | <https://no-boys-just-bugs-digital-logbook-doc.netlify.app/> |
 | **Repository** | <https://github.com/DiMpho-20/coms3011a-logbook-digital-logbook> |
 | **Course mirror (Wits Gitea)** | <https://sdp.ms.wits.ac.za/no-boys-just-bugs/coms3011a-logbook-digital-logbook> |
