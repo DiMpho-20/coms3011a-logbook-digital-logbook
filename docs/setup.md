@@ -55,10 +55,12 @@ cp apps/backend/.env.example apps/backend/.env
 ```
 
 Then edit `apps/backend/.env`. The example is a template, not working values:
-**delete or blank every placeholder you are not replacing with a real value.**
-A leftover placeholder such as `RESEND_API_KEY=re_xxxxxxxxxxxxx` (or any
-`BREVO_*`, `RESEND_*` or `GMAIL_*` pair) makes the backend believe email is configured, so new accounts are no longer
-auto-verified and cannot sign in.
+set `DATABASE_URL` and `JWT_SECRET`, and replace or blank any other placeholder you
+use. The email provider keys ship commented out, so a straight copy runs with
+no email: new accounts are auto-verified and links are logged to the console.
+Uncomment one provider only with real values. A placeholder such as
+`RESEND_API_KEY=re_xxxxxxxxxxxxx` left active makes the backend believe email is
+configured, so new accounts are no longer auto-verified and cannot sign in.
 
 **Required for local development:**
 
