@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Dispatch, FormEvent, SetStateAction } from "react";
 
 import { api } from "../../api/client";
@@ -39,21 +39,35 @@ export function useSavedStatistics(projectId: string): SavedStatistics {
   const [draftError, setDraftError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<SavedStatistic | null>(null);
 
+  // The project whose list is wanted right now. A response for any other
+  // project arrived after the student switched away and is dropped, or it
+  // would show one project's statistics under another (audit 2026-12-11, M3).
+  const currentProject = useRef(projectId);
+
   const loadSaved = useCallback(async (project: string) => {
     setLoadingSaved(true);
     setSavedError(null);
     try {
       const res = await api.get(`/projects/${project}/custom-statistics`);
+      if (currentProject.current !== project) return;
       setSaved(res.data);
     } catch (err: any) {
+      if (currentProject.current !== project) return;
       setSavedError(err?.response?.data?.error ?? "Could not load your saved statistics");
     } finally {
-      setLoadingSaved(false);
+      if (currentProject.current === project) setLoadingSaved(false);
     }
   }, []);
 
   useEffect(() => {
+    currentProject.current = projectId;
+    // Nothing from the previous project stays on screen while this one loads.
+    setSaved([]);
+    setSavedError(null);
+    setDraft(null);
+    setDeleting(null);
     if (projectId) void loadSaved(projectId);
+    else setLoadingSaved(false);
   }, [projectId, loadSaved]);
 
   const openNewStatistic = (expressionText = "") => {
