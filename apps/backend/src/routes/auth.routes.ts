@@ -42,6 +42,24 @@ import prisma from "../prisma.js";
 const router = Router();
 
 /**
+ * Find the account for an email address, ignoring case.
+ *
+ * The shared schemas lowercase every address on the way in, so new accounts
+ * are stored in lowercase and the exact lookup finds them. Accounts created
+ * before that change may hold capitals, which is what the case-insensitive
+ * fallback is for. The exact match goes first so that, if an older inbox has
+ * two accounts differing only in case, the one typed exactly still wins.
+ */
+async function findUserByEmail(email: string) {
+  const exact = await prisma.user.findUnique({ where: { email } });
+  if (exact) return exact;
+  return prisma.user.findFirst({
+    where: { email: { equals: email, mode: "insensitive" } },
+    orderBy: { createdAt: "asc" },
+  });
+}
+
+/**
  * Spend a recovery code, atomically.
  *
  * The usedAt: null guard is inside the UPDATE rather than a read followed by
@@ -85,7 +103,7 @@ router.post("/register", registerLimiter, async (req: Request, res: Response) =>
 
     const { fullName, email, password } = parseResult.data;
 
-    const existingUser = await prisma.user.findUnique({ where: { email } });
+    const existingUser = await findUserByEmail(email);
     if (existingUser) {
       return res.status(409).json({ error: "An account with this email already exists" });
     }
@@ -200,7 +218,7 @@ router.post("/login", loginLimiter, async (req: Request, res: Response) => {
 
   const { email, password } = parseResult.data;
 
-  const user = await prisma.user.findUnique({ where: { email } });
+  const user = await findUserByEmail(email);
   if (!user || !user.passwordHash) {
     return res.status(401).json({ error: "Invalid email or password" });
   }
@@ -348,7 +366,7 @@ router.post("/forgot-password", async (req: Request, res: Response) => {
   }
 
   const { email } = parseResult.data;
-  const user = await prisma.user.findUnique({ where: { email } });
+  const user = await findUserByEmail(email);
 
   // Return success even if user not found to prevent email enumeration attacks
   if (!user) {

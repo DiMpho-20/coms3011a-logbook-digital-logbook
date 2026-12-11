@@ -10,6 +10,8 @@ export const registerSchema = z.object({
     .max(100, "Full name is too long"),
   email: z
     .string()
+    .trim()
+    .toLowerCase()
     .email("Please enter a valid email address"),
   password: z
     .string()
@@ -26,6 +28,8 @@ export type RegisterDto = z.infer<typeof registerSchema>;
 export const loginSchema = z.object({
   email: z
     .string()
+    .trim()
+    .toLowerCase()
     .email("Please enter a valid email address"),
   password: z
     .string()
@@ -40,6 +44,8 @@ export type LoginDto = z.infer<typeof loginSchema>;
 export const forgotPasswordSchema = z.object({
   email: z
     .string()
+    .trim()
+    .toLowerCase()
     .email("Please enter a valid email address"),
 });
 
