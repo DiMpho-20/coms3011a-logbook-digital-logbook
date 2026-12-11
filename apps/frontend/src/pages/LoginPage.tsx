@@ -1,10 +1,20 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { loginSchema } from "@logbook/shared";
 import { api } from "../api/client";
 import { AuthLayout } from "../components/AuthLayout";
 import { GlassCard } from "../components/GlassCard";
 import { LoginStage3D } from "../components/LoginStage3D";
+import { GoogleSignInButton, GOOGLE_NONCE_KEY } from "../components/GoogleSignInButton";
+
+/** What to tell the student when "Continue with Google" comes back without a sign-in. */
+const GOOGLE_ERRORS: Record<string, string> = {
+  denied: "Google sign-in was cancelled.",
+  expired: "That Google sign-in took too long. Please try again.",
+  unverified: "Google has not verified that email address, so it can't be used to sign in.",
+  conflict: "This email is already linked to a different Google account. Sign in with your password instead.",
+  failed: "Google sign-in didn't work. Please try again, or use your email and password.",
+};
 
 export const LoginPage: React.FC = () => {
   const [formData, setFormData] = useState({ email: "", password: "" });
@@ -33,6 +43,67 @@ export const LoginPage: React.FC = () => {
     return raw ? decodeURIComponent(raw) : null;
   });
 
+  /**
+   * What to do with a /login-shaped answer, from the password form or from
+   * "Continue with Google": ask for the 2FA code, offer to cancel a scheduled
+   * deletion, or start the session.
+   */
+  const handleSignInResponse = (data: any) => {
+    if (data.requiresTwoFactor) {
+      setRequiresTwoFactor(true);
+      setTwoFactorToken(data.twoFactorToken);
+      return;
+    }
+
+    if (data.scheduledDeletionAt) {
+      setPendingToken(data.token);
+      setPendingUser(data.user);
+      setScheduledDeletionAt(data.scheduledDeletionAt);
+      return;
+    }
+
+    localStorage.setItem("token", data.token);
+    if (data.user) {
+      localStorage.setItem("logbook-name", data.user.fullName);
+      localStorage.setItem("logbook-email", data.user.email);
+    }
+    window.location.href = "/dashboard";
+  };
+
+  // Returning from Google: the API sends the browser here with either a
+  // hand-off token or an error in the URL fragment. The fragment is cleared at
+  // once so the token never stays in the address bar or history.
+  const googleHandled = useRef(false);
+  useEffect(() => {
+    if (googleHandled.current) return;
+    const params = new URLSearchParams(window.location.hash.slice(1));
+    const token = params.get("google");
+    const error = params.get("googleError");
+    if (!token && !error) return;
+    googleHandled.current = true;
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+
+    const nonce = sessionStorage.getItem(GOOGLE_NONCE_KEY);
+    sessionStorage.removeItem(GOOGLE_NONCE_KEY);
+
+    if (error || !token) {
+      setServerError(GOOGLE_ERRORS[error ?? ""] ?? GOOGLE_ERRORS.failed);
+      return;
+    }
+    if (!nonce) {
+      setServerError("That Google sign-in was started in another tab or browser. Please try again here.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    api
+      .post("/auth/google/complete", { token, nonce })
+      .then((response) => handleSignInResponse(response.data))
+      .catch((err: any) => setServerError(err?.response?.data?.error ?? GOOGLE_ERRORS.failed))
+      .finally(() => setIsSubmitting(false));
+    // Runs once, on arrival.
+  }, []);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrors({});
@@ -51,26 +122,7 @@ export const LoginPage: React.FC = () => {
     try {
       setIsSubmitting(true);
       const response = await api.post("/auth/login", formData);
-
-      if (response.data.requiresTwoFactor) {
-        setRequiresTwoFactor(true);
-        setTwoFactorToken(response.data.twoFactorToken);
-        return;
-      }
-
-      if (response.data.scheduledDeletionAt) {
-        setPendingToken(response.data.token);
-        setPendingUser(response.data.user);
-        setScheduledDeletionAt(response.data.scheduledDeletionAt);
-        return;
-      }
-
-      localStorage.setItem("token", response.data.token);
-      if (response.data.user) {
-        localStorage.setItem("logbook-name", response.data.user.fullName);
-        localStorage.setItem("logbook-email", response.data.user.email);
-      }
-      window.location.href = "/dashboard";
+      handleSignInResponse(response.data);
     } catch (err: any) {
       setServerError(err.response?.data?.error || "Invalid email or password.");
     } finally {
@@ -118,19 +170,7 @@ export const LoginPage: React.FC = () => {
         );
       }
 
-      if (response.data.scheduledDeletionAt) {
-        setPendingToken(response.data.token);
-        setPendingUser(response.data.user);
-        setScheduledDeletionAt(response.data.scheduledDeletionAt);
-        return;
-      }
-
-      localStorage.setItem("token", response.data.token);
-      if (response.data.user) {
-        localStorage.setItem("logbook-name", response.data.user.fullName);
-        localStorage.setItem("logbook-email", response.data.user.email);
-      }
-      window.location.href = "/dashboard";
+      handleSignInResponse(response.data);
     } catch (err: any) {
       setServerError(err.response?.data?.error || "Invalid authentication code.");
     } finally {
@@ -743,6 +783,7 @@ export const LoginPage: React.FC = () => {
           >
             {isSubmitting ? "Signing in..." : "Sign In"}
           </button>
+          <GoogleSignInButton onError={setServerError} />
         </form>
         )}
 

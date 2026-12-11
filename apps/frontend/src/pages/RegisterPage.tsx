@@ -5,6 +5,7 @@ import { api } from "../api/client";
 import { AuthLayout } from "../components/AuthLayout";
 import { GlassCard } from "../components/GlassCard";
 import { LoginStage3D } from "../components/LoginStage3D";
+import { GoogleSignInButton } from "../components/GoogleSignInButton";
 
 export const RegisterPage: React.FC = () => {
   const [formData, setFormData] = useState({ fullName: "", email: "", password: "" });
@@ -464,6 +465,7 @@ export const RegisterPage: React.FC = () => {
           >
             {isSubmitting ? "Registering..." : "Register"}
           </button>
+          <GoogleSignInButton label="Sign up with Google" onError={setServerError} />
         </form>
 
         <p
