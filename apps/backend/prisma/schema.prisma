@@ -564,6 +564,14 @@ enum AssessmentDateKind {
   TEST
 }
 
+// What kind of work an assessment is, for comparing coursework with
+// examinations. Optional: an assessment with no category is simply left out of
+// that comparison, never guessed.
+enum AssessmentCategory {
+  COURSEWORK
+  EXAM
+}
+
 model AcademicModule {
   id              String     @id @default(uuid()) @db.Uuid
   userId          String     @map("user_id") @db.Uuid
@@ -580,8 +588,9 @@ model AcademicModule {
   createdAt       DateTime   @default(now()) @map("created_at")
   updatedAt       DateTime   @updatedAt @map("updated_at")
 
-  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   assessments Assessment[]
+  scenarios   GradeScenario[]
 
   // Repeating a module in a later year is a new row, not a clash.
   @@unique([userId, code, academicYear])
@@ -607,15 +616,52 @@ model Assessment {
   // A calendar day with no time, so no time zone can move it.
   date         DateTime?           @db.Date
   dateKind     AssessmentDateKind? @map("date_kind")
+  category     AssessmentCategory?
   // Remind 5 and 2 days before the date (Phase 4); the student can turn it off.
   remind       Boolean             @default(true)
   position     Int                 @default(0)
   createdAt    DateTime            @default(now()) @map("created_at")
   updatedAt    DateTime            @updatedAt @map("updated_at")
 
-  module    AcademicModule @relation(fields: [moduleId], references: [id], onDelete: Cascade)
-  reminders Reminder[]
+  module        AcademicModule      @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  reminders     Reminder[]
+  scenarioMarks GradeScenarioMark[]
 
   @@index([moduleId])
   @@map("assessments")
+}
+
+// A saved what-if for one module (My Grades 2.0, Feature B). It only ever
+// holds hypothetical marks: nothing here is read as a recorded mark, and the
+// grade engine lets a scenario fill only assessments that have no mark.
+model GradeScenario {
+  id        String   @id @default(uuid()) @db.Uuid
+  moduleId  String   @map("module_id") @db.Uuid
+  name      String   @db.VarChar(80)
+  // Mark for remaining work not set individually; null leaves it unset.
+  allMark   Decimal? @map("all_mark") @db.Decimal(5, 2)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  module AcademicModule       @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  marks  GradeScenarioMark[]
+
+  @@unique([moduleId, name])
+  @@map("grade_scenarios")
+}
+
+// One hypothetical mark for one assessment. A row of its own, with a foreign
+// key to the assessment, so deleting an assessment (or module, or scenario)
+// removes the mark with it and a scenario can never point at nothing.
+model GradeScenarioMark {
+  scenarioId   String  @map("scenario_id") @db.Uuid
+  assessmentId String  @map("assessment_id") @db.Uuid
+  percent      Decimal @db.Decimal(5, 2)
+
+  scenario   GradeScenario @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
+  assessment Assessment    @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+
+  @@id([scenarioId, assessmentId])
+  @@index([assessmentId])
+  @@map("grade_scenario_marks")
 }

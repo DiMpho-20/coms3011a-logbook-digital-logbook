@@ -464,6 +464,87 @@ export function computeModule(module: GradeModuleInput, options: GradeOptions = 
   return { ...summary, explanation: explain(module, summary) };
 }
 
+// ─── Required mark on one assessment ─────────────────────────────────────
+
+export type RequiredMarkStatus =
+  /** The target is already met without this assessment. */
+  | "ALREADY_SECURED"
+  /** A mark between 0 and 100 on this assessment reaches the target. */
+  | "ACHIEVABLE"
+  /** Even 100% on this assessment falls short. */
+  | "NOT_REACHABLE"
+  /** Other remaining work has no assumed mark, so nothing can be said honestly. */
+  | "OTHERS_UNSET"
+  /** The assessment is marked, missed, or doesn't exist: there is nothing to solve for. */
+  | "NOT_APPLICABLE"
+  /** The module's set-up is invalid, or the target is not a percentage. */
+  | "UNAVAILABLE";
+
+export interface RequiredMarkResult {
+  status: RequiredMarkStatus;
+  target: number;
+  /** The mark needed on this assessment; only when ACHIEVABLE. Never negative, never above 100. */
+  required: number | null;
+  /** Share of the final mark this assessment is worth, when it can be solved for. */
+  effectiveWeight: number | null;
+  /** The final mark if this assessment got 0%, with the other what-if marks as given. */
+  baseline: number | null;
+  /** The final mark if it got 100%. Shown when the target can't be reached. */
+  best: number | null;
+}
+
+/**
+ * The mark needed on ONE remaining assessment (typically the final exam) to
+ * reach `target`, given what the rest of the remaining work is assumed to be.
+ *
+ * It is the engine's own projection solved backwards: put 0% on the chosen
+ * assessment, let computeModule project the final mark (secured points plus
+ * the what-if marks on everything else), and see how far that is from the
+ * target. Dividing the gap by the assessment's effective weight gives the mark
+ * it needs. Because the effective weight already includes the semester
+ * weighting, this is correct for full-year modules too.
+ *
+ * `others` is how the rest of the remaining work is assumed to go, in the same
+ * shape as GradeOptions.hypothetical. Without an assumption for some other
+ * remaining assessment the answer is OTHERS_UNSET rather than a guess.
+ */
+export function requiredMarkOn(
+  module: GradeModuleInput,
+  assessmentId: string,
+  target: number,
+  others: NonNullable<GradeOptions["hypothetical"]> = {}
+): RequiredMarkResult {
+  const unavailable = (status: RequiredMarkStatus): RequiredMarkResult => ({
+    status,
+    target,
+    required: null,
+    effectiveWeight: null,
+    baseline: null,
+    best: null,
+  });
+  if (!isPercent(target)) return unavailable("UNAVAILABLE");
+
+  const real = computeModule(module);
+  if (!real.setup.valid) return unavailable("UNAVAILABLE");
+  const row = real.rows.find((r) => r.id === assessmentId);
+  if (!row || row.source !== "pending") return unavailable("NOT_APPLICABLE");
+
+  const probe = computeModule(module, {
+    hypothetical: { all: others.all, byId: { ...others.byId, [assessmentId]: 0 } },
+  });
+  const baseline = probe.projection?.finalMark ?? null;
+  if (baseline === null) return unavailable("OTHERS_UNSET");
+
+  const weight = row.effectiveWeight;
+  const best = baseline + weight;
+  const base = { target, effectiveWeight: weight, baseline, best };
+
+  if (baseline >= target - EPSILON) return { ...base, status: "ALREADY_SECURED", required: null };
+  // A zero-weight assessment can't close a gap, however well it goes.
+  if (weight <= EPSILON || best < target - EPSILON) return { ...base, status: "NOT_REACHABLE", required: null };
+  return { ...base, status: "ACHIEVABLE", required: Math.min(100, ((target - baseline) / weight) * 100) };
+}
+
 // ─── Explanation ─────────────────────────────────────────────────────────
 
 function explain(module: GradeModuleInput, summary: Omit<ModuleSummary, "explanation">): ExplanationLine[] {

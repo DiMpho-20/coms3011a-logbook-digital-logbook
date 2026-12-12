@@ -31,6 +31,7 @@ const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 const ProfilePage = lazy(() => import("./pages/ProfilePage"));
 const RemindersPage = lazy(() => import("./pages/RemindersPage"));
 const GradesPage = lazy(() => import("./pages/GradesPage"));
+const GradeAnalyticsPage = lazy(() => import("./pages/GradeAnalyticsPage"));
 const GradeModulePage = lazy(() => import("./pages/GradeModulePage"));
 
 export default function App() {
@@ -64,6 +65,7 @@ export default function App() {
             <Route path="/board" element={<BoardPage />} />
             <Route path="/reminders" element={<RemindersPage />} />
             <Route path="/grades" element={<GradesPage />} />
+            <Route path="/grades/analytics" element={<GradeAnalyticsPage />} />
             <Route path="/grades/:moduleId" element={<GradeModulePage />} />
           </Route>
         </Route>

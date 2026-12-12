@@ -26,6 +26,7 @@ const assessment = (over: Partial<GradeAssessment> = {}): GradeAssessment => ({
   missed: false,
   date: null,
   dateKind: null,
+  category: null,
   remind: true,
   position: 0,
   createdAt: "",

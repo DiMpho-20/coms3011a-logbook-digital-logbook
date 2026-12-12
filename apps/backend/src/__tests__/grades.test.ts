@@ -237,6 +237,51 @@ describe("assessments", () => {
     expect(res.body).not.toHaveProperty("status"); // derived by the grade engine, not the API
   });
 
+  it("has no category unless the student sets one", async () => {
+    const module = await semesterModule();
+    const res = await addAssessment(module.id, { name: "Midterm", weight: 40 });
+    expect(res.body.category).toBeNull();
+  });
+
+  it("stores coursework and examination categories, and returns them in the module", async () => {
+    const module = await semesterModule();
+    expect((await addAssessment(module.id, { name: "Project", weight: 40, category: "COURSEWORK" })).body.category).toBe("COURSEWORK");
+    expect((await addAssessment(module.id, { name: "Exam", weight: 60, category: "EXAM" })).body.category).toBe("EXAM");
+    const fetched = await request(app).get(`/api/grades/modules/${module.id}`).set(HA);
+    expect(fetched.body.assessments.map((a: { category: string }) => a.category)).toEqual(["COURSEWORK", "EXAM"]);
+  });
+
+  it("refuses a category it doesn't know", async () => {
+    const module = await semesterModule();
+    const res = await addAssessment(module.id, { name: "Quiz", weight: 10, category: "QUIZ" });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe("category must be COURSEWORK or EXAM");
+  });
+
+  it("changes and clears the category without touching the mark or date", async () => {
+    const module = await semesterModule();
+    const created = (
+      await addAssessment(module.id, { name: "Exam", weight: 60, markPercent: 55, date: "2026-11-10", dateKind: "TEST" })
+    ).body;
+    const set = await request(app).patch(`/api/grades/assessments/${created.id}`).set(HA).send({ category: "EXAM" });
+    expect(set.status).toBe(200);
+    expect(set.body).toMatchObject({ category: "EXAM", markPercent: 55, date: "2026-11-10", dateKind: "TEST" });
+    // Other edits leave it alone.
+    const renamed = await request(app).patch(`/api/grades/assessments/${created.id}`).set(HA).send({ name: "Final exam" });
+    expect(renamed.body.category).toBe("EXAM");
+    const cleared = await request(app).patch(`/api/grades/assessments/${created.id}`).set(HA).send({ category: null });
+    expect(cleared.body).toMatchObject({ category: null, markPercent: 55 });
+  });
+
+  it("doesn't let another student change the category", async () => {
+    const module = await semesterModule();
+    const created = (await addAssessment(module.id, { name: "Exam", weight: 60, category: "EXAM" })).body;
+    const res = await request(app).patch(`/api/grades/assessments/${created.id}`).set(HB).send({ category: "COURSEWORK" });
+    expect(res.status).toBe(404);
+    const stored = await prisma.assessment.findUnique({ where: { id: created.id } });
+    expect(stored?.category).toBe("EXAM");
+  });
+
   it("keeps a percentage, a missed assessment and fractional weights", async () => {
     const module = await semesterModule();
     expect((await addAssessment(module.id, { name: "Tut", weight: 33.33, markPercent: 62.5 })).body).toMatchObject({
@@ -339,7 +384,7 @@ describe("ownership", () => {
   const owned = routes.filter((route) => route.path.includes(":"));
 
   it("checks every route that names a record", () => {
-    expect(owned.length).toBe(6);
+    expect(owned.length).toBe(10);
   });
 
   it.each(owned.map((r) => [r.method.toUpperCase(), r.path, r.method]))(
@@ -347,7 +392,11 @@ describe("ownership", () => {
     async (_label, path, method) => {
       const module = await semesterModule({ targetMark: 50 });
       const assessment = (await addAssessment(module.id, { name: "Private", weight: 100, markPercent: 70 })).body;
-      const url = `/api/grades${path.replace(":moduleId", module.id).replace(":assessmentId", assessment.id)}`;
+      const scenario = (await request(app).post(`/api/grades/modules/${module.id}/scenarios`).set(HA).send({ name: "Private plan" })).body;
+      const url = `/api/grades${path
+        .replace(":moduleId", module.id)
+        .replace(":assessmentId", assessment.id)
+        .replace(":scenarioId", scenario.id)}`;
 
       const res = await (request(app) as any)[method](url).set(HB).send({ name: "Taken", weight: 1, targetMark: 1 });
       expect(res.status).toBe(404);
@@ -356,6 +405,9 @@ describe("ownership", () => {
       expect(after).toMatchObject({ name: "Software Design", targetMark: 50 });
       expect(after.assessments).toHaveLength(1);
       expect(after.assessments[0]).toMatchObject({ name: "Private", weight: 100, markPercent: 70 });
+      const scenarios = (await request(app).get(`/api/grades/modules/${module.id}/scenarios`).set(HA)).body;
+      expect(scenarios).toHaveLength(1);
+      expect(scenarios[0]).toMatchObject({ name: "Private plan", allMark: null });
     }
   );
 

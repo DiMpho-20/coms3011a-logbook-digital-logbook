@@ -69,6 +69,51 @@ the ones the app can prevent:
 - Add, edit and delete modules and assessments. Deleting a module asks for
   confirmation and removes its assessments too.
 
+**Simulator (module page, below the assessments).** The *What if?* panel grew
+into a small simulator. Nothing in it is ever written into a recorded mark.
+
+- **What if?** works as before: one mark for everything left, or a mark per
+  assessment.
+- **Mark needed on one assessment.** Pick an assessment (the exam is chosen for
+  you when one is typed as an exam; otherwise the biggest one left) and see the
+  mark needed on it for 50, 60, 70 and 75%, your own target and any custom
+  target. The other remaining work is taken from the What-if above, and the
+  panel says so. The figures are rounded up, and respect semester weighting in
+  full-year modules. A target that is already secured, or out of reach (with the
+  best possible mark), says so instead of showing a negative or an
+  above-100 number.
+- **Saved scenarios.** Save the current what-if under a name, load it later,
+  update it, rename it or delete it. A module can hold 20.
+- **Compare scenarios.** One table with the real result on top, labelled
+  **Real**, then the what-if as it stands and each saved scenario, labelled
+  **Hypothetical**, each judged against your target. A scenario with a gap is
+  shown as *Incomplete*, never as a low mark, and a saved mark for work that has
+  since been marked is flagged as no longer applying: the real mark wins.
+
+**Analytics page (`/grades/analytics`).** Reached from the **Analytics**
+button on My Grades. It looks across modules instead of at one:
+
+- **Overall, semester and academic-year averages**, each shown two ways: from
+  **finished** modules only, and again **including work in progress**. A module
+  is *finished* when every assessment is marked; until then its figure is
+  *provisional* (the average on the work marked so far). An unmarked
+  assessment is never counted as 0. A *missed* assessment is, as everywhere
+  else in My Grades.
+- **A trend across semesters**, built from finished semesters only, with each
+  one compared with the one before: *Improved*, *Steady* or *Dipped*. A move
+  has to be 2 points or more to count. A semester that isn't finished is left
+  out of the chart rather than plotted low.
+- **Module marks, strongest and weakest, and module history.** A module taken
+  in more than one year shows every attempt and the change between them.
+- **Coursework against examinations**, for modules that have a marked
+  assessment of each type. The type is set when adding or editing an
+  assessment; assessments without one are left out, never guessed.
+- **Filters** for academic year, semester and module.
+- **Notes** when a comparison may mislead: semester and full-year modules
+  mixed, repeated modules, or a module whose set-up is invalid (left out until
+  fixed). A collapsible **How are these averages calculated?** states the
+  rules.
+
 **Reminders.** A dated assessment produces a reminder 5 days before and
 another 2 days before, on the existing Reminders page and as notifications
 when those are switched on. They can be turned off per assessment, or for all
@@ -78,10 +123,12 @@ assessments with the "Upcoming tests & assessments" rule.
 
 ```mermaid
 flowchart LR
-    UI["GradesPage / GradeModulePage<br/>(React)"] -- "api.ts" --> API["/api/grades<br/>(Express)"]
+    UI["GradesPage / GradeModulePage /<br/>GradeAnalyticsPage (React)"] -- "api.ts" --> API["/api/grades<br/>(Express)"]
     API -- Prisma --> DB[("academic_modules<br/>assessments")]
     UI -- "module + assessments as entered" --> ENG["computeModule()<br/>lib/grades.ts"]
     ENG -- "secured, average, required,<br/>status, projection, working" --> UI
+    ENG -- "one result per module" --> ANA["gradeAnalytics.ts<br/>(summarises, never recalculates)"]
+    ANA -- "averages, trends,<br/>history, comparisons" --> UI
     GEN["generateReminders()<br/>(existing reminder rules)"] -- reads --> DB
     GEN --> REM[("reminders")]
     REM --> RP["Reminders page,<br/>push / in-app notifications"]
@@ -97,6 +144,10 @@ flowchart LR
    unmarked assessments. Real marks are never overridden and nothing is saved.
 4. Reminders are produced by the app's **existing** reminder generator, which
    gained one rule; there is no second notification system.
+5. The Analytics page runs `computeModule` once per module and hands the
+   results to `lib/gradeAnalytics.ts`, which only *groups and averages* them.
+   A module's mark is never recomputed there, so Analytics cannot disagree with
+   the module page.
 
 ## 5. Technical Implementation
 
@@ -138,6 +189,13 @@ Pure TypeScript: no React, no network, no dates. Problems are reported as
 |---|---|
 | `apps/frontend/src/pages/GradesPage.tsx` | Overview, year and semester filters, upcoming strip |
 | `apps/frontend/src/pages/GradeModulePage.tsx` | Module page, assessment tables, delete flows |
+| `apps/frontend/src/pages/GradeAnalyticsPage.tsx` | Analytics page: loads modules, holds the filters |
+| `apps/frontend/src/components/grades/AnalyticsPanels.tsx` | The Analytics panels. Presentation only; rounding via `formatPercent` |
+| `apps/frontend/src/components/grades/SimulatorSection.tsx` | The simulator: owns the working what-if, loads and saves scenarios, and lays out the panels below |
+| `apps/frontend/src/components/grades/{WhatIfPanel,RequiredMarkPanel,ScenarioManager,ScenarioComparison}.tsx` | The simulator's panels. Presentation only |
+| `apps/frontend/src/lib/gradeScenarios.ts` | Turns a scenario into the engine's `hypothetical` option and reads back the result; compares scenarios and targets. No arithmetic of its own |
+| `apps/backend/src/controllers/gradeScenarios.controller.ts` | Scenario CRUD, the rule that marks must be for unmarked assessments of the module, ownership through the module |
+| `apps/frontend/src/lib/gradeAnalytics.ts` | Cross-module summaries built on `computeModule`: statuses, semester and year averages, trends, history, ranking, coursework vs exam. Never computes a module's mark itself |
 | `apps/frontend/src/components/grades/` | `ModuleCard`, `ModuleFormModal`, `AssessmentFormModal`, `TargetPanel`, `WhatIfPanel`, `CalculationExplainer`, `UpcomingAssessments`, `GradeBadges` |
 | `apps/frontend/src/lib/gradeDisplay.ts` | Labels, calendar-day countdowns, the upcoming list, year options. No grade arithmetic |
 | `apps/frontend/src/api.ts` | `fetchGradeModules`, `createAssessment`, …; reads are cached for offline viewing |
@@ -195,6 +253,8 @@ the router's route list, so a newly added route is checked automatically.
 | Area | Test files |
 |---|---|
 | Engine | `apps/frontend/src/lib/__tests__/grades.test.ts`: worked examples, every edge case, property checks over 400 random modules |
+| Simulator | `requiredMark.test.ts` (the solver, including a 400-module property check that plugs each answer back into the engine), `gradeScenarios.test.ts`, `SimulatorSection.test.tsx`; API: `gradeScenarios.test.ts` (database) |
+| Analytics | `gradeAnalytics.test.ts` (summaries, boundaries, missing data) and `GradeAnalyticsPage.test.tsx` (rendering, filters, empty states) |
 | Pages | `GradesPage.test.tsx`, `GradeModulePage.test.tsx`, `gradeDisplay.test.ts` |
 | API | `grades.test.ts` (database) and `gradesValidation.test.ts` (no database) |
 | Reminders | `assessmentReminders.test.ts` (database, fixed dates) and `assessmentReminderRules.test.ts` |
@@ -247,13 +307,22 @@ comment markers around each image.
 - **Unofficial estimate.** University rules such as exam subminimums, DP
   requirements, "best N of M" tutorials, excused assessments, bonus marks and
   supplementary exams are not modelled; the pages say so.
-- **The required mark assumes the same mark on every remaining assessment;**
-  the UI states this next to the figure.
+- **"What do I need?" assumes the same mark on every remaining assessment;**
+  the UI states this next to the figure. The simulator's *Mark needed on one
+  assessment* removes that assumption by letting you set the other work
+  yourself, but it is still an assumption you choose and the panel repeats it.
+- **Scenarios are about unmarked work only.** When an assessment is marked, a
+  scenario's mark for it is kept but ignored, and flagged in the comparison.
+- **Scenarios need a connection to save;** saved ones can be viewed offline from
+  the cache.
 - **Changes need a connection.** Grades can be viewed offline from the cache
   but not edited offline.
 - **Not in export/import yet,** so restoring a backup does not include grades.
-- **No GPA or year average;** the correct Wits rules would need to be confirmed
-  first.
+- **Averages are unweighted.** Analytics averages module marks as plain means;
+  credits don't exist yet, so a small module counts as much as a large one.
+  This is stated on the page. A credit-weighted average is planned with degree
+  progress.
+- **No official GPA.** The correct Wits rules would need to be confirmed first.
 - **Live-site deployment:** the reminder type `ASSESSMENT` requires the backend
   that includes this feature. An older deployed backend should not run
   against a database that holds such reminders.
@@ -263,10 +332,13 @@ comment markers around each image.
 - A "What needs attention?" summary across modules. (The dashboard already
   shows **Modules at a glance** for the current year, built on the engine's
   statuses.)
-- Performance trends per module from real, dated marks only (never what-if
-  values).
+- Trends within a module from dated marks (the Analytics page compares
+  semesters and repeated attempts, not individual assessments).
 - Grades in export/import.
-- Optional modelling of subminimums and DP rules.
+- Optional modelling of subminimums and DP rules (planned as My Grades 2.0
+  Feature D, not built).
+- Degree progress with credits, reports and export, and a workload planner
+  (planned as Features C, E and F, not built).
 - Optionally linking a module to related logbook projects.
 
 ## 10. Contributors

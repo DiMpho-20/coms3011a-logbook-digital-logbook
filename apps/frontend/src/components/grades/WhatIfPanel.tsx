@@ -1,7 +1,7 @@
-import { useState } from "react";
 import { FlaskConical, RotateCcw } from "lucide-react";
 import type { GradeModule } from "@logbook/shared";
 import { computeModule, formatPercent, formatWeight, type ModuleSummary } from "../../lib/grades";
+import { startingMark, type WhatIfState } from "../../lib/gradeScenarios";
 import { chipToggle } from "../../lib/ui";
 import Card from "../Card";
 import GradeBar from "./GradeBar";
@@ -12,18 +12,24 @@ interface WhatIfPanelProps {
   module: GradeModule;
   /** The real figures, used to decide what can be imagined. */
   summary: ModuleSummary;
+  state: WhatIfState;
+  onChange: (state: WhatIfState) => void;
+  /** What the badge says; the default is for a what-if that has not been saved as a scenario. */
+  badge?: string;
 }
 
 /**
  * "What if?" — hypothetical marks for what is left. Projections are the
- * engine's own (computeModule with hypothetical marks), and nothing here is
- * ever saved.
+ * engine's own (computeModule with hypothetical marks). Nothing here is ever
+ * written into a recorded mark; saving it as a scenario is the simulator's job.
  */
-export default function WhatIfPanel({ module, summary }: WhatIfPanelProps) {
-  const start = Math.round(summary.averageSoFar ?? 50);
-  const [all, setAll] = useState(start);
-  const [mode, setMode] = useState<"all" | "each">("all");
-  const [each, setEach] = useState<Record<string, number>>({});
+export default function WhatIfPanel({ module, summary, state, onChange, badge = "Hypothetical — not saved" }: WhatIfPanelProps) {
+  const start = startingMark(summary);
+  const { all, mode, each } = state;
+  const setAll = (value: number) => onChange({ ...state, all: value });
+  const setMode = (value: "all" | "each") => onChange({ ...state, mode: value });
+  const setEach = (update: (current: Record<string, number>) => Record<string, number>) =>
+    onChange({ ...state, each: update(each) });
 
   const pending = summary.rows.filter((row) => row.source === "pending");
   const emptySections = summary.sections.filter((s) => s.assessmentCount === 0 && s.moduleWeight > 0);
@@ -41,11 +47,7 @@ export default function WhatIfPanel({ module, summary }: WhatIfPanelProps) {
       ? QUICK_MARKS.map((mark) => ({ mark, final: computeModule(module, { hypothetical: { all: mark } }).projection?.finalMark ?? null }))
       : null;
 
-  const reset = () => {
-    setAll(start);
-    setEach({});
-    setMode("all");
-  };
+  const reset = () => onChange({ all: start, mode: "all", each: {} });
 
   return (
     <Card
@@ -55,7 +57,7 @@ export default function WhatIfPanel({ module, summary }: WhatIfPanelProps) {
       className="border-dashed border-blue-200"
       action={
         <span className="inline-flex items-center rounded-full border border-dashed border-blue-300 bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">
-          Hypothetical — not saved
+          {badge}
         </span>
       }
       bodyClassName="p-5 space-y-4"

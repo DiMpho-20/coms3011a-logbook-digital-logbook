@@ -29,6 +29,9 @@
   CustomStatistic,
   GradeModule,
   GradeAssessment,
+  GradeScenario,
+  CreateGradeScenarioInput,
+  UpdateGradeScenarioInput,
   CreateGradeModuleInput,
   UpdateGradeModuleInput,
   CreateAssessmentInput,
@@ -75,6 +78,9 @@ export type {
   CustomStatistic,
   GradeModule,
   GradeAssessment,
+  GradeScenario,
+  CreateGradeScenarioInput,
+  UpdateGradeScenarioInput,
   CreateGradeModuleInput,
   UpdateGradeModuleInput,
   CreateAssessmentInput,
@@ -783,6 +789,26 @@ export async function updateAssessment(id: string, data: UpdateAssessmentInput):
 
 export async function deleteAssessment(id: string): Promise<void> {
   await api.delete(`/grades/assessments/${id}`);
+}
+
+// Saved what-if scenarios (My Grades 2.0, Feature B). They only ever hold
+// hypothetical marks: nothing here changes a recorded assessment.
+
+export async function fetchGradeScenarios(moduleId: string): Promise<GradeScenario[]> {
+  return cachedRequest(`grade-scenarios:${moduleId}`, async () => (await api.get(`/grades/modules/${moduleId}/scenarios`)).data);
+}
+
+export async function createGradeScenario(moduleId: string, data: CreateGradeScenarioInput): Promise<GradeScenario> {
+  return (await api.post(`/grades/modules/${moduleId}/scenarios`, data)).data;
+}
+
+/** `marks`, when sent, replaces the scenario's marks as a whole. */
+export async function updateGradeScenario(id: string, data: UpdateGradeScenarioInput): Promise<GradeScenario> {
+  return (await api.patch(`/grades/scenarios/${id}`, data)).data;
+}
+
+export async function deleteGradeScenario(id: string): Promise<void> {
+  await api.delete(`/grades/scenarios/${id}`);
 }
 
 // ── Help assistant ─────────────────────────────────────────────────────────
