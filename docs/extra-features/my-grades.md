@@ -335,7 +335,10 @@ comment markers around each image.
 - Trends within a module from dated marks (the Analytics page compares
   semesters and repeated attempts, not individual assessments).
 - Grades in export/import.
-- Optional modelling of subminimums and DP rules.
+- Optional modelling of subminimums and DP rules (planned as My Grades 2.0
+  Feature D, not built).
+- Degree progress with credits, reports and export, and a workload planner
+  (planned as Features C, E and F, not built).
 - Optionally linking a module to related logbook projects.
 
 ## 10. Contributors

@@ -1,5 +1,14 @@
 # My Grades 2.0: Assessment and Implementation Plan
 
+!!! note "Status: scope closed after two milestones"
+    **Delivered:** Feature A (Academic Performance Analytics) and Feature B
+    (Advanced Grade Simulator). **Not built, by decision:** C (Degree Progress),
+    D (Academic Rules and Grading Policies), E (Reports and Export) and F
+    (Workload Planner). Sections 2 to 4 below describe the original plan for all
+    six and are kept as the record of that analysis; the known gaps that D and C
+    would have filled (subminimums, DP rules, credits, a credit-weighted average)
+    are listed under Limitations in [My Grades](../extra-features/my-grades.md).
+
 This document records what My Grades is today, what the six new capabilities
 depend on, and the order and Git strategy used to build them. It is written
 before any Feature A code so the reasoning can be reviewed first.
