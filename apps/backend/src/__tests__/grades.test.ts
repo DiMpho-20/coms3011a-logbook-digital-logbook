@@ -384,7 +384,7 @@ describe("ownership", () => {
   const owned = routes.filter((route) => route.path.includes(":"));
 
   it("checks every route that names a record", () => {
-    expect(owned.length).toBe(6);
+    expect(owned.length).toBe(10);
   });
 
   it.each(owned.map((r) => [r.method.toUpperCase(), r.path, r.method]))(
@@ -392,7 +392,11 @@ describe("ownership", () => {
     async (_label, path, method) => {
       const module = await semesterModule({ targetMark: 50 });
       const assessment = (await addAssessment(module.id, { name: "Private", weight: 100, markPercent: 70 })).body;
-      const url = `/api/grades${path.replace(":moduleId", module.id).replace(":assessmentId", assessment.id)}`;
+      const scenario = (await request(app).post(`/api/grades/modules/${module.id}/scenarios`).set(HA).send({ name: "Private plan" })).body;
+      const url = `/api/grades${path
+        .replace(":moduleId", module.id)
+        .replace(":assessmentId", assessment.id)
+        .replace(":scenarioId", scenario.id)}`;
 
       const res = await (request(app) as any)[method](url).set(HB).send({ name: "Taken", weight: 1, targetMark: 1 });
       expect(res.status).toBe(404);
@@ -401,6 +405,9 @@ describe("ownership", () => {
       expect(after).toMatchObject({ name: "Software Design", targetMark: 50 });
       expect(after.assessments).toHaveLength(1);
       expect(after.assessments[0]).toMatchObject({ name: "Private", weight: 100, markPercent: 70 });
+      const scenarios = (await request(app).get(`/api/grades/modules/${module.id}/scenarios`).set(HA)).body;
+      expect(scenarios).toHaveLength(1);
+      expect(scenarios[0]).toMatchObject({ name: "Private plan", allMark: null });
     }
   );
 

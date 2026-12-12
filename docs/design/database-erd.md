@@ -368,6 +368,31 @@ code, push subscription and Google Calendar tables. Reminders are indexed on
 `assessments.module_id` and `reminders.assessment_id` are indexed for the
 saved-filter, My Grades and assessment-reminder lookups.
 
+**Saved scenarios** (`grade_scenarios`, `grade_scenario_marks`) hold what-ifs, not
+marks. A scenario belongs to a module (`ON DELETE CASCADE`) and is unique by
+`(module_id, name)`. Each hypothetical mark is a row of its own keyed by
+`(scenario_id, assessment_id)` with foreign keys to both, also `ON DELETE
+CASCADE`, so a scenario can never refer to an assessment that no longer exists.
+
+```mermaid
+erDiagram
+    academic_modules ||--o{ assessments : has
+    academic_modules ||--o{ grade_scenarios : "has what-ifs"
+    grade_scenarios ||--o{ grade_scenario_marks : holds
+    assessments ||--o{ grade_scenario_marks : "is imagined in"
+    grade_scenarios {
+        uuid id PK
+        uuid module_id FK
+        varchar name "unique per module"
+        decimal all_mark "nullable"
+    }
+    grade_scenario_marks {
+        uuid scenario_id PK
+        uuid assessment_id PK
+        decimal percent
+    }
+```
+
 ## Main Entities
 
 ### User
@@ -625,6 +650,7 @@ strings never leave the environment configuration.
 | Assessment reminders (`reminders.assessment_id`, `ASSESSMENT` source, `assessments.remind`, `reminder_settings.assessment_enabled`) — `20261006090000_assessment_reminders` | 3 | `reminders`, `assessments`, `reminder_settings` |
 | Saved filters on the account — `20261006120000_saved_filters` | 3 | new table |
 | Assessment category (`assessments.category`, nullable enum) — `20261212150000_assessment_category` | 3 | `assessments` |
+| Saved what-if scenarios (`grade_scenarios`, `grade_scenario_marks`) — `20261213100000_grade_scenarios` | 3 | new tables |
 
 The rows up to the squash summarise work that arrived as eight dated
 migrations and was folded into the baseline on 2026-09-27; each original

@@ -105,3 +105,32 @@ export interface CreateAssessmentInput {
  * left out are cleared, so an old 25/40 can't linger beside a new 62.5%.
  */
 export type UpdateAssessmentInput = Partial<CreateAssessmentInput>;
+
+// ── Saved what-if scenarios (My Grades 2.0, Feature B) ───────────────────
+
+/**
+ * A saved "what if" for one module: a mark for everything left, and optionally
+ * a mark for particular assessments. It is only ever a hypothesis: it is never
+ * written into the recorded marks, and the grade engine only lets it fill
+ * assessments that have no mark.
+ */
+export interface GradeScenario {
+  id: string;
+  moduleId: string;
+  name: string;
+  /** Hypothetical mark, 0–100, for remaining work not set individually; null leaves it unset. */
+  allMark: number | null;
+  /** Hypothetical mark, 0–100, by assessment id. */
+  marks: Record<string, number>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateGradeScenarioInput {
+  name: string;
+  allMark?: number | null;
+  marks?: Record<string, number>;
+}
+
+/** `marks`, when sent, replaces the scenario's marks as a whole. */
+export type UpdateGradeScenarioInput = Partial<CreateGradeScenarioInput>;

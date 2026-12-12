@@ -11,6 +11,10 @@ vi.mock("../../api", () => ({
   updateAssessment: vi.fn(),
   deleteAssessment: vi.fn(),
   createGradeModule: vi.fn(),
+  fetchGradeScenarios: vi.fn(),
+  createGradeScenario: vi.fn(),
+  updateGradeScenario: vi.fn(),
+  deleteGradeScenario: vi.fn(),
 }));
 
 import * as api from "../../api";
@@ -79,6 +83,7 @@ const projected = (panel: HTMLElement) => within(panel).getByText("Projected fin
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(api.fetchGradeModule).mockResolvedValue(coms());
+  vi.mocked(api.fetchGradeScenarios).mockResolvedValue([]);
 });
 
 describe("module summary", () => {

@@ -8,12 +8,16 @@ import { api } from "../api/client";
 import {
   createAssessment,
   createGradeModule,
+  createGradeScenario,
   deleteAssessment,
   deleteGradeModule,
+  deleteGradeScenario,
   fetchGradeModule,
+  fetchGradeScenarios,
   fetchGradeModules,
   updateAssessment,
   updateGradeModule,
+  updateGradeScenario,
 } from "../api";
 
 // FEAT-009 (My Grades) — the grades requests and their offline fallback.
@@ -93,5 +97,42 @@ describe("grades requests", () => {
     setOnline(false);
     vi.mocked(api.get).mockRejectedValueOnce(networkError);
     await expect(fetchGradeModule("never-seen")).rejects.toEqual(networkError);
+  });
+});
+
+describe("scenario requests", () => {
+  const scenario = { id: "s1", moduleId: "m1", name: "Plan A", allMark: 60, marks: {} };
+
+  it("lists a module's scenarios", async () => {
+    vi.mocked(api.get).mockResolvedValue(ok([scenario]));
+    expect(await fetchGradeScenarios("m1")).toEqual([scenario]);
+    expect(api.get).toHaveBeenCalledWith("/grades/modules/m1/scenarios");
+  });
+
+  it("creates, updates and deletes a scenario", async () => {
+    vi.mocked(api.post).mockResolvedValue(ok(scenario));
+    vi.mocked(api.patch).mockResolvedValue(ok(scenario));
+    vi.mocked(api.delete).mockResolvedValue(ok(null));
+
+    expect(await createGradeScenario("m1", { name: "Plan A", allMark: 60, marks: { a1: 70 } })).toEqual(scenario);
+    expect(api.post).toHaveBeenCalledWith("/grades/modules/m1/scenarios", { name: "Plan A", allMark: 60, marks: { a1: 70 } });
+    await updateGradeScenario("s1", { name: "Plan B" });
+    expect(api.patch).toHaveBeenCalledWith("/grades/scenarios/s1", { name: "Plan B" });
+    await deleteGradeScenario("s1");
+    expect(api.delete).toHaveBeenCalledWith("/grades/scenarios/s1");
+  });
+
+  it("shows the last scenarios fetched while offline", async () => {
+    vi.mocked(api.get).mockResolvedValueOnce(ok([scenario]));
+    await fetchGradeScenarios("m1");
+    setOnline(false);
+    vi.mocked(api.get).mockRejectedValueOnce(networkError);
+    expect(await fetchGradeScenarios("m1")).toEqual([scenario]);
+  });
+
+  it("does not let a save through while offline", async () => {
+    setOnline(false);
+    vi.mocked(api.post).mockRejectedValueOnce(networkError);
+    await expect(createGradeScenario("m1", { name: "Plan A" })).rejects.toEqual(networkError);
   });
 });

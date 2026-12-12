@@ -10,7 +10,7 @@ import ErrorState from "../components/ErrorState";
 import ModuleFormModal from "../components/grades/ModuleFormModal";
 import AssessmentFormModal from "../components/grades/AssessmentFormModal";
 import TargetPanel from "../components/grades/TargetPanel";
-import WhatIfPanel from "../components/grades/WhatIfPanel";
+import SimulatorSection from "../components/grades/SimulatorSection";
 import CalculationExplainer from "../components/grades/CalculationExplainer";
 import GradeBar from "../components/grades/GradeBar";
 import { AssessmentStatusBadge, TargetStatusBadge } from "../components/grades/GradeBadges";
@@ -389,10 +389,11 @@ export default function GradeModulePage() {
 
         <div className="space-y-4">
           <TargetPanel summary={summary} target={module.targetMark} onChange={saveTarget} />
-          {/* Keyed on the module's data, so the what-if starts afresh when real marks change. */}
-          <WhatIfPanel key={module.updatedAt + module.assessments.map((a) => a.updatedAt).join()} module={module} summary={summary} />
         </div>
       </div>
+
+      {/* Keyed on the module's data, so the what-if starts afresh when real marks change. */}
+      <SimulatorSection key={module.updatedAt + module.assessments.map((a) => a.updatedAt).join()} module={module} summary={summary} />
 
       <p className="text-xs text-slate-500">{UNOFFICIAL_NOTE}</p>
 

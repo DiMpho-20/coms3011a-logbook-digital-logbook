@@ -1511,6 +1511,61 @@ to keep the current value, send `null` to clear it.
 **Response `204`.**
 **Errors:** `404`
 
+### Scenarios (saved what-ifs)
+
+A scenario is a saved hypothesis for one module: a mark for everything left, and
+optionally a mark for particular assessments. It is never a recorded mark: the
+grade engine only lets a scenario fill an assessment that has no mark, and
+nothing here changes an assessment. A scenario object:
+
+```json
+{
+  "id": "...", "moduleId": "...", "name": "Strong finish", "allMark": 62.5,
+  "marks": { "<assessmentId>": 80 }, "createdAt": "...", "updatedAt": "..."
+}
+```
+
+`allMark` is for remaining work not set individually (`null` leaves it unset);
+`marks` maps an assessment id to a hypothetical mark, 0–100.
+
+### `GET /api/grades/modules/:moduleId/scenarios`
+
+The module's scenarios, oldest first. **Response `200`:** an array.
+**Errors:** `404` (module not found, or not the caller's)
+
+### `POST /api/grades/modules/:moduleId/scenarios`
+
+| Field | Type | Required |
+|---|---|---|
+| `name` | string, 1–80 characters, trimmed; unique within the module, ignoring case | Yes |
+| `allMark` | number, 0–100, two decimals at most, or `null` | No |
+| `marks` | object of assessment id → number, 0–100; at most 200 | No |
+
+Each id in `marks` must be an assessment of this module that has **no mark yet**
+(a missed assessment counts as marked). A module holds at most 20 scenarios.
+
+**Response `201`:** the scenario.
+**Errors:** `400` (invalid field, an assessment that isn't in the module, or one
+that is already marked), `404`, `409` (name already used, or the limit of 20)
+
+### `PATCH /api/grades/scenarios/:scenarioId`
+
+Any of `name`, `allMark`, `marks`; at least one. `marks`, when sent, replaces the
+scenario's marks as a whole (`{}` clears them); `allMark: null` clears the
+general mark. Marks are validated as for creation, and a refused change leaves
+the scenario as it was.
+
+**Response `200`:** the updated scenario.
+**Errors:** `400`, `404`, `409` (name already used)
+
+### `DELETE /api/grades/scenarios/:scenarioId`
+
+Deletes the scenario and its marks. Assessments are untouched. Deleting an
+assessment or a module removes the scenario marks that point at it.
+
+**Response `204`.**
+**Errors:** `404`
+
 ---
 
 ## Google Calendar (`/api/google-calendar`)

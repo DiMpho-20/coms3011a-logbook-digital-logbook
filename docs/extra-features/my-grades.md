@@ -69,6 +69,27 @@ the ones the app can prevent:
 - Add, edit and delete modules and assessments. Deleting a module asks for
   confirmation and removes its assessments too.
 
+**Simulator (module page, below the assessments).** The *What if?* panel grew
+into a small simulator. Nothing in it is ever written into a recorded mark.
+
+- **What if?** works as before: one mark for everything left, or a mark per
+  assessment.
+- **Mark needed on one assessment.** Pick an assessment (the exam is chosen for
+  you when one is typed as an exam; otherwise the biggest one left) and see the
+  mark needed on it for 50, 60, 70 and 75%, your own target and any custom
+  target. The other remaining work is taken from the What-if above, and the
+  panel says so. The figures are rounded up, and respect semester weighting in
+  full-year modules. A target that is already secured, or out of reach (with the
+  best possible mark), says so instead of showing a negative or an
+  above-100 number.
+- **Saved scenarios.** Save the current what-if under a name, load it later,
+  update it, rename it or delete it. A module can hold 20.
+- **Compare scenarios.** One table with the real result on top, labelled
+  **Real**, then the what-if as it stands and each saved scenario, labelled
+  **Hypothetical**, each judged against your target. A scenario with a gap is
+  shown as *Incomplete*, never as a low mark, and a saved mark for work that has
+  since been marked is flagged as no longer applying: the real mark wins.
+
 **Analytics page (`/grades/analytics`).** Reached from the **Analytics**
 button on My Grades. It looks across modules instead of at one:
 
@@ -170,6 +191,10 @@ Pure TypeScript: no React, no network, no dates. Problems are reported as
 | `apps/frontend/src/pages/GradeModulePage.tsx` | Module page, assessment tables, delete flows |
 | `apps/frontend/src/pages/GradeAnalyticsPage.tsx` | Analytics page: loads modules, holds the filters |
 | `apps/frontend/src/components/grades/AnalyticsPanels.tsx` | The Analytics panels. Presentation only; rounding via `formatPercent` |
+| `apps/frontend/src/components/grades/SimulatorSection.tsx` | The simulator: owns the working what-if, loads and saves scenarios, and lays out the panels below |
+| `apps/frontend/src/components/grades/{WhatIfPanel,RequiredMarkPanel,ScenarioManager,ScenarioComparison}.tsx` | The simulator's panels. Presentation only |
+| `apps/frontend/src/lib/gradeScenarios.ts` | Turns a scenario into the engine's `hypothetical` option and reads back the result; compares scenarios and targets. No arithmetic of its own |
+| `apps/backend/src/controllers/gradeScenarios.controller.ts` | Scenario CRUD, the rule that marks must be for unmarked assessments of the module, ownership through the module |
 | `apps/frontend/src/lib/gradeAnalytics.ts` | Cross-module summaries built on `computeModule`: statuses, semester and year averages, trends, history, ranking, coursework vs exam. Never computes a module's mark itself |
 | `apps/frontend/src/components/grades/` | `ModuleCard`, `ModuleFormModal`, `AssessmentFormModal`, `TargetPanel`, `WhatIfPanel`, `CalculationExplainer`, `UpcomingAssessments`, `GradeBadges` |
 | `apps/frontend/src/lib/gradeDisplay.ts` | Labels, calendar-day countdowns, the upcoming list, year options. No grade arithmetic |
@@ -228,6 +253,7 @@ the router's route list, so a newly added route is checked automatically.
 | Area | Test files |
 |---|---|
 | Engine | `apps/frontend/src/lib/__tests__/grades.test.ts`: worked examples, every edge case, property checks over 400 random modules |
+| Simulator | `requiredMark.test.ts` (the solver, including a 400-module property check that plugs each answer back into the engine), `gradeScenarios.test.ts`, `SimulatorSection.test.tsx`; API: `gradeScenarios.test.ts` (database) |
 | Analytics | `gradeAnalytics.test.ts` (summaries, boundaries, missing data) and `GradeAnalyticsPage.test.tsx` (rendering, filters, empty states) |
 | Pages | `GradesPage.test.tsx`, `GradeModulePage.test.tsx`, `gradeDisplay.test.ts` |
 | API | `grades.test.ts` (database) and `gradesValidation.test.ts` (no database) |
@@ -281,8 +307,14 @@ comment markers around each image.
 - **Unofficial estimate.** University rules such as exam subminimums, DP
   requirements, "best N of M" tutorials, excused assessments, bonus marks and
   supplementary exams are not modelled; the pages say so.
-- **The required mark assumes the same mark on every remaining assessment;**
-  the UI states this next to the figure.
+- **"What do I need?" assumes the same mark on every remaining assessment;**
+  the UI states this next to the figure. The simulator's *Mark needed on one
+  assessment* removes that assumption by letting you set the other work
+  yourself, but it is still an assumption you choose and the panel repeats it.
+- **Scenarios are about unmarked work only.** When an assessment is marked, a
+  scenario's mark for it is kept but ignored, and flagged in the comparison.
+- **Scenarios need a connection to save;** saved ones can be viewed offline from
+  the cache.
 - **Changes need a connection.** Grades can be viewed offline from the cache
   but not edited offline.
 - **Not in export/import yet,** so restoring a backup does not include grades.

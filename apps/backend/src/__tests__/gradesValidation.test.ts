@@ -5,6 +5,7 @@ import app from "../app.js";
 import prisma from "../prisma.js";
 import gradesRouter from "../routes/grades.routes.js";
 import { generateToken } from "../utils/auth.js";
+import { createScenarioSchema, updateScenarioSchema, MAX_SCENARIOS_PER_MODULE } from "../schemas/gradeScenarios.schema.js";
 import {
   assessmentProblem,
   createAssessmentSchema,
@@ -23,6 +24,55 @@ import {
 
 const firstError = (result: { success: boolean; error?: { issues: { message: string }[] } }) =>
   result.success ? null : result.error!.issues[0].message;
+
+// ── Scenarios ────────────────────────────────────────────────────────────
+
+describe("scenario validation", () => {
+  const id = crypto.randomUUID();
+
+  it.each([
+    [{ name: "" }, "name is required"],
+    [{ name: "   " }, "name is required"],
+    [{ name: "x".repeat(81) }, "name can be at most 80 characters"],
+    [{ allMark: 100.5 }, "allMark must be between 0 and 100"],
+    [{ allMark: -1 }, "allMark must be between 0 and 100"],
+    [{ allMark: 55.555 }, "allMark can have at most two decimal places"],
+    [{ allMark: "high" }, "allMark must be a number"],
+    [{ marks: { [crypto.randomUUID()]: 101 } }, "each mark must be between 0 and 100"],
+    [{ marks: { [crypto.randomUUID()]: 50.123 } }, "each mark can have at most two decimal places"],
+    [{ marks: { "not-an-id": 50 } }, "marks must be keyed by assessment id"],
+    [{ marks: [50] }, "marks must map assessment ids to marks"],
+  ])("rejects %j", (change, message) => {
+    expect(firstError(createScenarioSchema.safeParse({ name: "Plan A", ...change }))).toBe(message);
+  });
+
+  it("limits how many marks one scenario can hold", () => {
+    const marks = Object.fromEntries(Array.from({ length: 201 }, () => [crypto.randomUUID(), 50]));
+    expect(firstError(createScenarioSchema.safeParse({ name: "Too many", marks }))).toBe("a scenario can hold at most 200 marks");
+  });
+
+  it("accepts a bare name, a full scenario, and the boundary marks", () => {
+    expect(createScenarioSchema.safeParse({ name: "Plan A" }).success).toBe(true);
+    expect(createScenarioSchema.safeParse({ name: "Plan A", allMark: null, marks: {} }).success).toBe(true);
+    expect(createScenarioSchema.safeParse({ name: "Plan A", allMark: 0, marks: { [id]: 100 } }).success).toBe(true);
+    expect(createScenarioSchema.safeParse({ name: "  Plan B  ", allMark: 62.5 }).data?.name).toBe("Plan B");
+  });
+
+  it("needs a name to create, but not to update", () => {
+    expect(firstError(createScenarioSchema.safeParse({ allMark: 50 }))).toBe("name is required");
+    expect(updateScenarioSchema.safeParse({ allMark: 50 }).success).toBe(true);
+    expect(updateScenarioSchema.safeParse({ allMark: null }).success).toBe(true);
+    expect(updateScenarioSchema.safeParse({ marks: {} }).success).toBe(true);
+  });
+
+  it("rejects an empty update", () => {
+    expect(firstError(updateScenarioSchema.safeParse({}))).toBe("Nothing to update");
+  });
+
+  it("caps scenarios per module at a sensible number", () => {
+    expect(MAX_SCENARIOS_PER_MODULE).toBe(20);
+  });
+});
 
 // ── Modules ──────────────────────────────────────────────────────────────
 
@@ -174,7 +224,7 @@ function gradesRoutes(): { method: string; path: string }[] {
   return routes;
 }
 
-const withIds = (path: string, id: string) => `/api/grades${path.replace(/:(moduleId|assessmentId)/g, id)}`;
+const withIds = (path: string, id: string) => `/api/grades${path.replace(/:(moduleId|assessmentId|scenarioId)/g, id)}`;
 
 // The malformed-id guard sits behind requireAuth, which now confirms the token
 // names an account that still exists — so a real row is needed for the request
@@ -203,13 +253,13 @@ describe("grades route guards", () => {
   const routes = gradesRoutes();
 
   it("finds the routes to check", () => {
-    expect(routes.length).toBe(8);
+    expect(routes.length).toBe(12);
   });
 
   it("only names ids that have an ownership loader", () => {
     for (const { path } of routes) {
       const params = path.match(/:[A-Za-z]+/g) ?? [];
-      for (const param of params) expect([":moduleId", ":assessmentId"], path).toContain(param);
+      for (const param of params) expect([":moduleId", ":assessmentId", ":scenarioId"], path).toContain(param);
     }
   });
 
