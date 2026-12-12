@@ -1416,7 +1416,7 @@ An assessment object:
 {
   "id": "...", "moduleId": "...", "name": "Midterm", "section": null, "weight": 40,
   "markObtained": 25, "markMax": 40, "markPercent": null, "missed": false,
-  "date": "2026-11-15", "dateKind": "TEST", "remind": true, "position": 0, "createdAt": "...", "updatedAt": "..."
+  "date": "2026-11-15", "dateKind": "TEST", "category": "EXAM", "remind": true, "position": 0, "createdAt": "...", "updatedAt": "..."
 }
 ```
 
@@ -1424,6 +1424,10 @@ An assessment object:
   (not marked yet). `missed: true` counts as 0% and cannot carry a mark.
 - `date` is a calendar day, `YYYY-MM-DD`, with no time and so no time zone.
   `dateKind` (`DUE` or `TEST`) is given exactly when `date` is.
+- `category` (`COURSEWORK` or `EXAM`, or `null`) says what kind of work it is.
+  It is optional and is never inferred: `null` is returned until the student
+  sets it, and My Grades Analytics leaves such assessments out of the
+  coursework-versus-exam comparison. It is independent of `dateKind`.
 - Weights, percentages and marks allow at most two decimal places.
 - There is no `status` field: it is derived from the mark by the grade engine.
 
@@ -1484,6 +1488,7 @@ Deletes the module and its assessments.
 | `missed` | boolean | No |
 | `date` | `YYYY-MM-DD` | No |
 | `dateKind` | `DUE` or `TEST` | With `date` |
+| `category` | `COURSEWORK`, `EXAM` or `null` | No (defaults to `null`) |
 | `remind` | boolean: reminders 5 and 2 days before the date | No (defaults to `true`) |
 | `position` | integer | No (defaults to the end) |
 
@@ -1495,7 +1500,8 @@ Deletes the module and its assessments.
 Any of the create fields; at least one. The mark (`markObtained`, `markMax`,
 `markPercent`, `missed`) and the date (`date`, `dateKind`) are each replaced as
 a whole: send any part and the parts left out are cleared, so switching from
-25/40 to 62.5% can't leave both behind.
+25/40 to 62.5% can't leave both behind. `category` is a single field: omit it
+to keep the current value, send `null` to clear it.
 
 **Response `200`:** the updated assessment object.
 **Errors:** `400`, `404`

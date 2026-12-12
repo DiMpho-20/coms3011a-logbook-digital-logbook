@@ -69,6 +69,30 @@ the ones the app can prevent:
 - Add, edit and delete modules and assessments. Deleting a module asks for
   confirmation and removes its assessments too.
 
+**Analytics page (`/grades/analytics`).** Reached from the **Analytics**
+button on My Grades. It looks across modules instead of at one:
+
+- **Overall, semester and academic-year averages**, each shown two ways: from
+  **finished** modules only, and again **including work in progress**. A module
+  is *finished* when every assessment is marked; until then its figure is
+  *provisional* (the average on the work marked so far). An unmarked
+  assessment is never counted as 0. A *missed* assessment is, as everywhere
+  else in My Grades.
+- **A trend across semesters**, built from finished semesters only, with each
+  one compared with the one before: *Improved*, *Steady* or *Dipped*. A move
+  has to be 2 points or more to count. A semester that isn't finished is left
+  out of the chart rather than plotted low.
+- **Module marks, strongest and weakest, and module history.** A module taken
+  in more than one year shows every attempt and the change between them.
+- **Coursework against examinations**, for modules that have a marked
+  assessment of each type. The type is set when adding or editing an
+  assessment; assessments without one are left out, never guessed.
+- **Filters** for academic year, semester and module.
+- **Notes** when a comparison may mislead: semester and full-year modules
+  mixed, repeated modules, or a module whose set-up is invalid (left out until
+  fixed). A collapsible **How are these averages calculated?** states the
+  rules.
+
 **Reminders.** A dated assessment produces a reminder 5 days before and
 another 2 days before, on the existing Reminders page and as notifications
 when those are switched on. They can be turned off per assessment, or for all
@@ -78,10 +102,12 @@ assessments with the "Upcoming tests & assessments" rule.
 
 ```mermaid
 flowchart LR
-    UI["GradesPage / GradeModulePage<br/>(React)"] -- "api.ts" --> API["/api/grades<br/>(Express)"]
+    UI["GradesPage / GradeModulePage /<br/>GradeAnalyticsPage (React)"] -- "api.ts" --> API["/api/grades<br/>(Express)"]
     API -- Prisma --> DB[("academic_modules<br/>assessments")]
     UI -- "module + assessments as entered" --> ENG["computeModule()<br/>lib/grades.ts"]
     ENG -- "secured, average, required,<br/>status, projection, working" --> UI
+    ENG -- "one result per module" --> ANA["gradeAnalytics.ts<br/>(summarises, never recalculates)"]
+    ANA -- "averages, trends,<br/>history, comparisons" --> UI
     GEN["generateReminders()<br/>(existing reminder rules)"] -- reads --> DB
     GEN --> REM[("reminders")]
     REM --> RP["Reminders page,<br/>push / in-app notifications"]
@@ -97,6 +123,10 @@ flowchart LR
    unmarked assessments. Real marks are never overridden and nothing is saved.
 4. Reminders are produced by the app's **existing** reminder generator, which
    gained one rule; there is no second notification system.
+5. The Analytics page runs `computeModule` once per module and hands the
+   results to `lib/gradeAnalytics.ts`, which only *groups and averages* them.
+   A module's mark is never recomputed there, so Analytics cannot disagree with
+   the module page.
 
 ## 5. Technical Implementation
 
@@ -138,6 +168,9 @@ Pure TypeScript: no React, no network, no dates. Problems are reported as
 |---|---|
 | `apps/frontend/src/pages/GradesPage.tsx` | Overview, year and semester filters, upcoming strip |
 | `apps/frontend/src/pages/GradeModulePage.tsx` | Module page, assessment tables, delete flows |
+| `apps/frontend/src/pages/GradeAnalyticsPage.tsx` | Analytics page: loads modules, holds the filters |
+| `apps/frontend/src/components/grades/AnalyticsPanels.tsx` | The Analytics panels. Presentation only; rounding via `formatPercent` |
+| `apps/frontend/src/lib/gradeAnalytics.ts` | Cross-module summaries built on `computeModule`: statuses, semester and year averages, trends, history, ranking, coursework vs exam. Never computes a module's mark itself |
 | `apps/frontend/src/components/grades/` | `ModuleCard`, `ModuleFormModal`, `AssessmentFormModal`, `TargetPanel`, `WhatIfPanel`, `CalculationExplainer`, `UpcomingAssessments`, `GradeBadges` |
 | `apps/frontend/src/lib/gradeDisplay.ts` | Labels, calendar-day countdowns, the upcoming list, year options. No grade arithmetic |
 | `apps/frontend/src/api.ts` | `fetchGradeModules`, `createAssessment`, …; reads are cached for offline viewing |
@@ -195,6 +228,7 @@ the router's route list, so a newly added route is checked automatically.
 | Area | Test files |
 |---|---|
 | Engine | `apps/frontend/src/lib/__tests__/grades.test.ts`: worked examples, every edge case, property checks over 400 random modules |
+| Analytics | `gradeAnalytics.test.ts` (summaries, boundaries, missing data) and `GradeAnalyticsPage.test.tsx` (rendering, filters, empty states) |
 | Pages | `GradesPage.test.tsx`, `GradeModulePage.test.tsx`, `gradeDisplay.test.ts` |
 | API | `grades.test.ts` (database) and `gradesValidation.test.ts` (no database) |
 | Reminders | `assessmentReminders.test.ts` (database, fixed dates) and `assessmentReminderRules.test.ts` |
@@ -252,8 +286,11 @@ comment markers around each image.
 - **Changes need a connection.** Grades can be viewed offline from the cache
   but not edited offline.
 - **Not in export/import yet,** so restoring a backup does not include grades.
-- **No GPA or year average;** the correct Wits rules would need to be confirmed
-  first.
+- **Averages are unweighted.** Analytics averages module marks as plain means;
+  credits don't exist yet, so a small module counts as much as a large one.
+  This is stated on the page. A credit-weighted average is planned with degree
+  progress.
+- **No official GPA.** The correct Wits rules would need to be confirmed first.
 - **Live-site deployment:** the reminder type `ASSESSMENT` requires the backend
   that includes this feature. An older deployed backend should not run
   against a database that holds such reminders.
@@ -263,8 +300,8 @@ comment markers around each image.
 - A "What needs attention?" summary across modules. (The dashboard already
   shows **Modules at a glance** for the current year, built on the engine's
   statuses.)
-- Performance trends per module from real, dated marks only (never what-if
-  values).
+- Trends within a module from dated marks (the Analytics page compares
+  semesters and repeated attempts, not individual assessments).
 - Grades in export/import.
 - Optional modelling of subminimums and DP rules.
 - Optionally linking a module to related logbook projects.

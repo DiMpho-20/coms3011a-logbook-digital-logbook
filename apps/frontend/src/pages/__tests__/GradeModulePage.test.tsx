@@ -28,6 +28,7 @@ const assessment = (over: Partial<GradeAssessment>): GradeAssessment => ({
   missed: false,
   date: null,
   dateKind: null,
+  category: null,
   remind: true,
   position: 0,
   createdAt: "",
@@ -274,12 +275,29 @@ describe("assessments", () => {
         markMax: 40,
         markPercent: null,
         missed: false,
+        category: null,
         date: "2026-11-15",
         dateKind: "TEST",
         remind: true,
       })
     );
     expect(api.fetchGradeModule).toHaveBeenCalledTimes(2); // reloaded after saving
+  });
+
+  it("saves the type of an assessment when the student chooses one", async () => {
+    vi.mocked(api.createAssessment).mockResolvedValue(assessment({ name: "Exam" }));
+    renderPage();
+    await loaded();
+    fireEvent.click(screen.getByRole("button", { name: /Add assessment/ }));
+    const dialog = await screen.findByRole("dialog", { name: "Add an assessment" });
+    fireEvent.change(within(dialog).getByPlaceholderText("Midterm test"), { target: { value: "Exam" } });
+    fireEvent.change(within(dialog).getByLabelText("Weight (%)"), { target: { value: "40" } });
+    fireEvent.change(within(dialog).getByLabelText(/Type \(optional\)/), { target: { value: "EXAM" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Add assessment" }));
+
+    await waitFor(() =>
+      expect(api.createAssessment).toHaveBeenCalledWith("coms", expect.objectContaining({ name: "Exam", category: "EXAM" }))
+    );
   });
 
   it("offers reminders only for a dated assessment, and lets the student turn them off", async () => {

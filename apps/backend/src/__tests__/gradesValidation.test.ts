@@ -88,6 +88,8 @@ describe("assessment validation", () => {
     [{ date: "15/11/2026" }, "date must be a date like 2026-11-15"],
     [{ date: "2026-02-30" }, "date is not a real calendar day"],
     [{ dateKind: "EXAM" }, "dateKind must be DUE or TEST"],
+    [{ category: "QUIZ" }, "category must be COURSEWORK or EXAM"],
+    [{ category: "exam" }, "category must be COURSEWORK or EXAM"],
     [{ name: "" }, "name is required"],
     [{ position: -1 }, "position must be between 0 and 10000"],
   ])("rejects %j", (change, message) => {
@@ -103,6 +105,19 @@ describe("assessment validation", () => {
 
   it("rejects an empty update", () => {
     expect(firstError(updateAssessmentSchema.safeParse({}))).toBe("Nothing to update");
+  });
+
+  it("accepts a category, or none, when creating", () => {
+    expect(createAssessmentSchema.safeParse({ name: "Exam", weight: 40, category: "EXAM" }).success).toBe(true);
+    expect(createAssessmentSchema.safeParse({ name: "Quiz", weight: 10, category: "COURSEWORK" }).success).toBe(true);
+    expect(createAssessmentSchema.safeParse({ name: "Quiz", weight: 10, category: null }).success).toBe(true);
+    expect(createAssessmentSchema.safeParse({ name: "Quiz", weight: 10 }).success).toBe(true);
+  });
+
+  it("accepts an update that changes only the category", () => {
+    expect(updateAssessmentSchema.safeParse({ category: "EXAM" }).success).toBe(true);
+    expect(updateAssessmentSchema.safeParse({ category: null }).success).toBe(true);
+    expect(firstError(updateAssessmentSchema.safeParse({ category: "LAB" }))).toBe("category must be COURSEWORK or EXAM");
   });
 
   const shape = (change: Partial<AssessmentShape> = {}): AssessmentShape => ({

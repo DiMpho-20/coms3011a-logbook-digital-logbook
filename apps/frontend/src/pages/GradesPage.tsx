@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { GraduationCap, Plus } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { BarChart3, GraduationCap, Plus } from "lucide-react";
 import PageHeader from "../components/PageHeader";
 import Card from "../components/Card";
 import Skeleton from "../components/Skeleton";
@@ -93,7 +93,16 @@ export default function GradesPage() {
       <PageHeader
         title="My Grades"
         subtitle="Where each module stands, and what the remaining work has to do."
-        action={addButton}
+        action={
+          <>
+            {modules.length > 0 && (
+              <Link to="/grades/analytics" className={button("secondary")}>
+                <BarChart3 className="h-4 w-4" aria-hidden="true" /> Analytics
+              </Link>
+            )}
+            {addButton}
+          </>
+        }
       />
 
       {loading ? (

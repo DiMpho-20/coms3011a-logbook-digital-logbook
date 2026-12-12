@@ -32,7 +32,7 @@ Rich field types, editable and versioned entry formats, computed fields, statist
 Custom expressions and saved statistics (`SUM({Hours}) / COUNT()`) · a customisable, server-stored dashboard · automation rules · recurring entries · push reminders for due, overdue and stalled work · entry version history with restore · archiving · ranked search across custom fields.
 
 **Beyond the user stories**
-*My Grades* — semester and full-year modules, weighted assessments, marks, target marks and what-if projections, with reminders before tests and due dates; *AI Help Assistant* — an in-app chat over Google's Gemini API that answers "how do I…?" and links to the page; *Google Calendar sync*.
+*My Grades* — semester and full-year modules, weighted assessments, marks, target marks and what-if projections, an Analytics page of semester and year averages and trends, with reminders before tests and due dates; *AI Help Assistant* — an in-app chat over Google's Gemini API that answers "how do I…?" and links to the page; *Google Calendar sync*.
 
 ## Tech stack
 

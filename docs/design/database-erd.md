@@ -337,6 +337,7 @@ erDiagram
 | `ReminderSource` | `MANUAL`, `DUE_SOON`, `OVERDUE`, `STALE`, `DAILY_LOG`, `ASSESSMENT` | `reminders.source` |
 | `ModuleType` | `SEMESTER`, `FULL_YEAR` | `academic_modules.type` |
 | `AssessmentDateKind` | `DUE`, `TEST` | `assessments.date_kind` |
+| `AssessmentCategory` | `COURSEWORK`, `EXAM` | `assessments.category` (nullable) |
 
 ### Constraints
 
@@ -623,6 +624,7 @@ strings never leave the environment configuration.
 | My Grades (`academic_modules`, `assessments`) — `20261005200000_my_grades` | 3 | new tables + enums |
 | Assessment reminders (`reminders.assessment_id`, `ASSESSMENT` source, `assessments.remind`, `reminder_settings.assessment_enabled`) — `20261006090000_assessment_reminders` | 3 | `reminders`, `assessments`, `reminder_settings` |
 | Saved filters on the account — `20261006120000_saved_filters` | 3 | new table |
+| Assessment category (`assessments.category`, nullable enum) — `20261212150000_assessment_category` | 3 | `assessments` |
 
 The rows up to the squash summarise work that arrived as eight dated
 migrations and was folded into the baseline on 2026-09-27; each original

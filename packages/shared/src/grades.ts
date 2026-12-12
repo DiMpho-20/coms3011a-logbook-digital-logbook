@@ -20,6 +20,9 @@ export type AssessmentStatus = "PENDING" | "GRADED" | "MISSED";
 /** What an assessment's date means: a deadline (DUE) or the day it is written (TEST). */
 export type AssessmentDateKind = "DUE" | "TEST";
 
+/** Coursework or an examination; null when the student hasn't said. */
+export type AssessmentCategory = "COURSEWORK" | "EXAM";
+
 /**
  * An assessment as the API returns it: exactly what the student entered. Its
  * status, percentage and contribution are worked out by the grade engine, so
@@ -41,6 +44,8 @@ export interface GradeAssessment {
   date: string | null;
   /** Set exactly when date is. */
   dateKind: AssessmentDateKind | null;
+  /** Coursework or examination; null when not set. */
+  category: AssessmentCategory | null;
   /** Remind the student 5 and 2 days before the date. */
   remind: boolean;
   position: number;
@@ -88,6 +93,7 @@ export interface CreateAssessmentInput {
   missed?: boolean;
   date?: string | null;
   dateKind?: AssessmentDateKind | null;
+  category?: AssessmentCategory | null;
   /** Defaults to true. */
   remind?: boolean;
   position?: number;

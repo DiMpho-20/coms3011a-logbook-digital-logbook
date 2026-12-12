@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { AssessmentDateKind, AssessmentSection, GradeAssessment, GradeModule } from "@logbook/shared";
+import type { AssessmentCategory, AssessmentDateKind, AssessmentSection, GradeAssessment, GradeModule } from "@logbook/shared";
 import Modal from "../Modal";
 import { createAssessment, updateAssessment } from "../../api";
 import { formatMark, markProblem } from "../../lib/grades";
@@ -50,6 +50,7 @@ export default function AssessmentFormModal({ open, onClose, module, assessment,
   const [obtained, setObtained] = useState("");
   const [max, setMax] = useState("");
   const [percent, setPercent] = useState("");
+  const [category, setCategory] = useState<AssessmentCategory | "">("");
   const [date, setDate] = useState("");
   const [dateKind, setDateKind] = useState<AssessmentDateKind | "">("");
   const [remind, setRemind] = useState(true);
@@ -65,6 +66,7 @@ export default function AssessmentFormModal({ open, onClose, module, assessment,
     setObtained(text(assessment?.markObtained));
     setMax(text(assessment?.markMax));
     setPercent(text(assessment?.markPercent));
+    setCategory(assessment?.category ?? "");
     setDate(assessment?.date ?? "");
     setDateKind(assessment?.dateKind ?? "");
     setRemind(assessment?.remind ?? true);
@@ -101,6 +103,7 @@ export default function AssessmentFormModal({ open, onClose, module, assessment,
       weight: weightValue,
       section: fullYear ? (Number(section) as AssessmentSection) : null,
       ...mark,
+      category: category || null,
       date: date || null,
       dateKind: date ? (dateKind as AssessmentDateKind) : null,
       remind,
@@ -141,6 +144,16 @@ export default function AssessmentFormModal({ open, onClose, module, assessment,
             <input type="number" className={inputCls} value={weight} onChange={(e) => setWeight(e.target.value)} min={0} max={100} step="any" />
           </label>
         </div>
+
+        <label className="block space-y-1">
+          <span className="text-xs font-medium text-slate-600">Type (optional)</span>
+          <select className={inputCls} value={category} onChange={(e) => setCategory(e.target.value as AssessmentCategory | "")}>
+            <option value="">Not set</option>
+            <option value="COURSEWORK">Coursework</option>
+            <option value="EXAM">Examination</option>
+          </select>
+          <span className="block text-[11px] text-slate-500">Used to compare coursework with exam results in Analytics.</span>
+        </label>
 
         <fieldset className="space-y-2">
           <legend className="text-xs font-medium text-slate-600 mb-1">Mark</legend>
